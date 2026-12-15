@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 224" role="img" aria-labelledby="title">
+<title id="title">Research IDE</title>
+<rect width="1080" height="224" rx="8" fill="#101418"/>
+<g font-family="Segoe UI, Arial, sans-serif">
+<text x="28" y="43" font-size="23" font-weight="600" fill="#f0f6fa">02 / Research IDE</text>
+<text x="1052" y="42" text-anchor="end" font-size="16" fill="#9babba">Local execution</text>
+<g transform="translate(28 76)">
+<rect width="184" height="115" rx="6" fill="#1a2128" stroke="#35404a"/>
+<path d="M14 18h26" stroke="#47e2b8" stroke-width="4"/>
+<text x="14" y="56" font-size="18" fill="#f0f6fa" font-weight="600">Data adapter</text>
+<text x="14" y="86" font-size="16" fill="#b9c5cf">CSV / JSON</text>
+<path d="M189 56h16m-6 -6 6 6-6 6" stroke="#47e2b8" stroke-width="2" fill="none"/></g>
+<g transform="translate(238 76)">
+<rect width="184" height="115" rx="6" fill="#1a2128" stroke="#35404a"/>
+<path d="M14 18h26" stroke="#47e2b8" stroke-width="4"/>
+<text x="14" y="56" font-size="18" fill="#f0f6fa" font-weight="600">React state</text>
+<text x="14" y="86" font-size="16" fill="#b9c5cf">Config &amp; dates</text>
+<path d="M189 56h16m-6 -6 6 6-6 6" stroke="#47e2b8" stroke-width="2" fill="none"/></g>
+<g transform="translate(448 76)">
+<rect width="184" height="115" rx="6" fill="#1a2128" stroke="#35404a"/>
+<path d="M14 18h26" stroke="#47e2b8" stroke-width="4"/>
+<text x="14" y="56" font-size="18" fill="#f0f6fa" font-weight="600">Worker</text>
+<text x="14" y="86" font-size="16" fill="#b9c5cf">Core + models</text>
+<path d="M189 56h16m-6 -6 6 6-6 6" stroke="#47e2b8" stroke-width="2" fill="none"/></g>
+<g transform="translate(658 76)">
+<rect width="184" height="115" rx="6" fill="#1a2128" stroke="#35404a"/>
+<path d="M14 18h26" stroke="#47e2b8" stroke-width="4"/>
+<text x="14" y="56" font-size="18" fill="#f0f6fa" font-weight="600">Lab views</text>
+<text x="14" y="86" font-size="16" fill="#b9c5cf">Charts &amp; tables</text>
+<path d="M189 56h16m-6 -6 6 6-6 6" stroke="#47e2b8" stroke-width="2" fill="none"/></g>
+<g transform="translate(868 76)">
+<rect width="184" height="115" rx="6" fill="#1a2128" stroke="#35404a"/>
+<path d="M14 18h26" stroke="#eab66d" stroke-width="4"/>
+<text x="14" y="56" font-size="18" fill="#f0f6fa" font-weight="600">Local records</text>
+<text x="14" y="86" font-size="16" fill="#b9c5cf">Reports</text>
+</g>
+</g></svg>

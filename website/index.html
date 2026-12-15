@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>dsh-quant — DeepQuant Harness · agent-native 量化研究工具箱</title>
-  <meta name="description" content="dsh-quant：给 DeepSeek Harness 的 43 工具 · 6 域量化 R&D 工具箱。方法公开，生产策略留在内部。欢迎 issue / PR / discussion。" />
+  <meta name="description" content="dsh-quant：给 DeepSeek Harness 的 59 工具 · 6 域量化 R&D 工具箱。方法公开，生产策略留在内部。欢迎 issue / PR / discussion。" />
   <link rel="icon" type="image/svg+xml" href="./whale-hero.svg" />
   <link rel="stylesheet" href="./style.css" />
 </head>
@@ -31,19 +31,19 @@
           取数、算指标、回测、风控、基金模拟，一条管线跑通 PDAT→PET。
         </p>
         <p class="lede-sub">
-          方法与工具开源 · 数据与结论留在内部。欢迎 issue / PR / discussion。
+          0.92.1 候选 · 研发预览，未发布。方法公开，敏感数据留在本地。
         </p>
         <div class="cta-row">
           <a class="btn-primary" href="https://github.com/pengpengyi92/dsh-quant">GitHub ⭐</a>
-          <a class="btn-ghost" href="https://dsh-quant-ui.pages.dev">在线工作台 ↗</a>
-          <code class="install">npm i dsh-quant</code>
+          <a class="btn-ghost" href="https://research-ide.dsh-quant-ui.pages.dev/">Research IDE ↗</a>
+          <code class="install">dsh-quant@0.92.0 · 已发布</code>
         </div>
         <div class="stats">
-          <div class="stat"><span class="num">43</span><span class="label">工具</span></div>
+          <div class="stat"><span class="num">59</span><span class="label">工具</span></div>
           <div class="stat"><span class="num">6</span><span class="label">域模块</span></div>
-          <div class="stat"><span class="num">162</span><span class="label">单元测试</span></div>
-          <div class="stat"><span class="num">26</span><span class="label">自动发布</span></div>
-          <div class="stat"><span class="num">0</span><span class="label">外部依赖</span></div>
+          <div class="stat"><span class="num">379</span><span class="label">单元测试</span></div>
+          <div class="stat"><span class="num">8</span><span class="label">固定基准</span></div>
+          <div class="stat"><span class="num">56</span><span class="label">离线调用</span></div>
         </div>
       </div>
       <div class="hero-whale">
@@ -99,11 +99,21 @@
     </section>
 
     <section id="workbench" class="section">
-      <h2>Web 工作台</h2>
-      <p class="section-sub">K 线 + 均线叠加 + 交易标记、资金曲线、基金净值/管理费/提成卡片、指标选择器。点标题 3 下出鲸鱼 🐋。</p>
-      <a href="https://dsh-quant-ui.pages.dev"><img class="shot" src="./assets/ui-demo.png" alt="dsh-quant UI 工作台截图" loading="lazy" /></a>
+      <h2>Research IDE · 0.2.0 候选</h2>
+      <p class="section-sub">365 天合成数据，44 笔模拟成交。策略扣费后 +39.02%，低于未计费的买入持有 +42.15%。仅供复现实验，不是历史行情。浏览器在本地计算，未接入实时模型或交易账户。</p>
+      <a href="https://research-ide.dsh-quant-ui.pages.dev/"><img class="shot" src="./assets/research-ide.png" alt="dsh-quant UI 工作台截图" loading="lazy" /></a>
     </section>
 
+    <section class="section" id="architecture">
+      <h2>从数据到报告</h2>
+      <p class="section-sub">
+        <a href="https://github.com/pengpengyi92/dsh-quant/blob/codex/realized-pnl-0921/docs/MAINTENANCE-0921.md">维护与验收记录</a> ·
+        <a href="https://github.com/pengpengyi92/dsh-quant-ui/blob/codex/research-ide-020/docs/RESEARCH.md">工作台数据契约</a> ·
+        <a href="https://dsh-quant-ui.pages.dev/">原版工作台</a>
+      </p>
+      <img class="shot" src="./assets/architecture/workflow.svg" alt="PDAT 至 PET 研究流" loading="lazy"/>
+      <p class="section-sub"><a href="./assets/architecture/system.svg">dsh-quant system</a> · <a href="./assets/architecture/ide.svg">Research IDE</a> · <a href="./assets/architecture/workflow.svg">Research workflow</a> · <a href="./assets/architecture/agent.svg">Research tool lifecycle</a> · <a href="./assets/architecture/experiment.svg">Experiment lifecycle</a></p>
+    </section>
     <section id="knowledge" class="section">
       <h2>知识层</h2>
       <p class="section-sub">不提供生产策略，但提供方法与知识：<a href="https://github.com/pengpengyi92/dsh-quant/blob/master/docs/ML_GUIDE.md">ML/DL 架构地图</a>（模型阶梯 · 样本外验证金标准 · 过拟合诊断 · RL 形式化）与可执行 demo（<code>npx tsx demos/ml-workflow.ts</code>）。</p>

@@ -123,7 +123,9 @@ export function factorEvaluate(
   // IC 衰减：horizon h 的配对 f[i] vs r[i+h]
   const icDecay: number[] = []
   for (let h = 1; h <= decayHorizons; h++) {
-    icDecay.push(n - h >= 2 ? pearson(f.slice(0, n - h), r.slice(h)) : 0)
+    // lagPair has already shifted r forward one period.
+    const shift = h - 1
+    icDecay.push(n - shift >= 2 ? pearson(f.slice(0, n - shift), r.slice(shift)) : 0)
   }
   // 滚动 IC
   const icSeries: number[] = []

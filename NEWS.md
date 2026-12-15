@@ -1,5 +1,10 @@
 # News
 
+## 0.92.1 and Research IDE 0.2.0 · candidates · 2026-12-15
+
+Accounting and timing regressions, venue provenance and an offline research workspace.
+No new package published. [Validation](docs/MAINTENANCE-0921.md) · [Previous announcements and long-form guides](https://github.com/pengpengyi92/dsh-quant/blob/0afe0c1cea09f1e4c7135066a90c130cf0edc4e9/README.md).
+
 ## 0.92.0 — 2026-11-11
 
 **FICC 资源与社区入口上线**：首批 45 个去重仓库，利率/信用、FX、商品期货、

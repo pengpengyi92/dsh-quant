@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 224" role="img" aria-labelledby="title">
+<title id="title">Research workflow</title>
+<rect width="1080" height="224" rx="8" fill="#101418"/>
+<g font-family="Segoe UI, Arial, sans-serif">
+<text x="28" y="43" font-size="23" font-weight="600" fill="#f0f6fa">03 / Research workflow</text>
+<text x="1052" y="42" text-anchor="end" font-size="16" fill="#9babba">Single asset + cash</text>
+<g transform="translate(28 76)">
+<rect width="184" height="115" rx="6" fill="#1a2128" stroke="#35404a"/>
+<path d="M14 18h26" stroke="#47e2b8" stroke-width="4"/>
+<text x="14" y="56" font-size="18" fill="#f0f6fa" font-weight="600">PDAT</text>
+<text x="14" y="86" font-size="16" fill="#b9c5cf">Validate bars</text>
+<path d="M189 56h16m-6 -6 6 6-6 6" stroke="#47e2b8" stroke-width="2" fill="none"/></g>
+<g transform="translate(238 76)">
+<rect width="184" height="115" rx="6" fill="#1a2128" stroke="#35404a"/>
+<path d="M14 18h26" stroke="#47e2b8" stroke-width="4"/>
+<text x="14" y="56" font-size="18" fill="#f0f6fa" font-weight="600">PAAT</text>
+<text x="14" y="86" font-size="16" fill="#b9c5cf">Lagged IC</text>
+<path d="M189 56h16m-6 -6 6 6-6 6" stroke="#47e2b8" stroke-width="2" fill="none"/></g>
+<g transform="translate(448 76)">
+<rect width="184" height="115" rx="6" fill="#1a2128" stroke="#35404a"/>
+<path d="M14 18h26" stroke="#47e2b8" stroke-width="4"/>
+<text x="14" y="56" font-size="18" fill="#f0f6fa" font-weight="600">PCPT</text>
+<text x="14" y="86" font-size="16" fill="#b9c5cf">Target weights</text>
+<path d="M189 56h16m-6 -6 6 6-6 6" stroke="#47e2b8" stroke-width="2" fill="none"/></g>
+<g transform="translate(658 76)">
+<rect width="184" height="115" rx="6" fill="#1a2128" stroke="#35404a"/>
+<path d="M14 18h26" stroke="#47e2b8" stroke-width="4"/>
+<text x="14" y="56" font-size="18" fill="#f0f6fa" font-weight="600">PRT</text>
+<text x="14" y="86" font-size="16" fill="#b9c5cf">Risk &amp; stress</text>
+<path d="M189 56h16m-6 -6 6 6-6 6" stroke="#47e2b8" stroke-width="2" fill="none"/></g>
+<g transform="translate(868 76)">
+<rect width="184" height="115" rx="6" fill="#1a2128" stroke="#35404a"/>
+<path d="M14 18h26" stroke="#eab66d" stroke-width="4"/>
+<text x="14" y="56" font-size="18" fill="#f0f6fa" font-weight="600">PET</text>
+<text x="14" y="86" font-size="16" fill="#b9c5cf">Paper fills</text>
+</g>
+</g></svg>
