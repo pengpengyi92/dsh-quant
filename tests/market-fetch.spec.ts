@@ -5,7 +5,7 @@
  */
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { fetchKlines } from '../src/dsh-data/market.ts'
+import { fetchMarket, fetchKlines } from '../src/dsh-data/market.ts'
 
 const realFetch = globalThis.fetch
 
@@ -343,4 +343,29 @@ test('fetchKlines: unreadable HTTP body preserves status for both fetch paths', 
       })
     } finally { m.restore() }
   }
+})
+
+test('restricted Binance responses: one explicitly allowed venue switch, correct provenance', async () => {
+  for (const [status, msg] of [[451,'restricted'],[403,'Service unavailable from a restricted location'],[200,'restricted location']] as const) {
+    const fake = mockFetch(url => url.includes('binance') ? json({msg},status) : json({code:'0',data:OKX_ROWS}))
+    try {
+      const result = await fetchMarket('BTCUSDT','1d',2,signal(),'binance','okx')
+      assert.equal(result.provider,'okx')
+      assert.ok(result.candles.length)
+      assert.deepEqual(fake.calls.map(c=>new URL(c.url).hostname),['api.binance.com','www.okx.com'])
+    } finally {fake.restore()}
+  }
+})
+test('no hidden routing, cancellation, throttling and input validation', async () => {
+  const ac = new AbortController()
+  let count = 0
+  const fake = mockFetch(()=>json({msg:'no'},++count === 2 ? 429 : 451))
+  try {
+    await assert.rejects(fetchMarket('BTCUSDT','1d',2,signal(),'binance'),/451/)
+    await assert.rejects(fetchMarket('BTCUSDT','1d',2,signal(),'binance','okx'),/429/)
+    ac.abort()
+    await assert.rejects(fetchMarket('BTCUSDT','1d',2,ac.signal,'binance','okx'),{name:'AbortError'})
+    await assert.rejects(fetchMarket('BTCUSDT','1d',400,signal(),'binance','okx'),RangeError)
+    assert.equal(fake.calls.length,2)
+  } finally {fake.restore()}
 })

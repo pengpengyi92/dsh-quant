@@ -116,9 +116,13 @@ export async function fetchKlines(
   }
   if (!res.ok) {
     const body = await res.text().catch(() => '')
-    throw new Error(`market fetch failed for ${symbol} ${interval}: HTTP ${res.status} ${body.slice(0, 200)}`)
+    const restricted = res.status === 451 || /restricted location/i.test(body)
+    const message = `market fetch failed for ${symbol} ${interval}: HTTP ${res.status} ${body.slice(0, 200)}`
+    throw restricted ? new RestrictedSource(message) : new Error(message)
   }
   const json = (await res.json()) as unknown
+  if (!Array.isArray(json) && typeof (json as {msg?:unknown})?.msg === 'string' &&
+      /restricted location/i.test((json as {msg:string}).msg)) throw new RestrictedSource('Binance: restricted location')
   if (!Array.isArray(json)) throw new Error(`market fetch: unexpected response shape for ${symbol}`)
   return parseKlines(json)
 }
@@ -398,4 +402,23 @@ async function fetchYahooKlines(
   const json = (await res.json()) as Parameters<typeof parseYahooChart>[1]
   const candles = parseYahooChart(symbol, json)
   return candles.slice(-Math.min(limit, candles.length))
+}
+
+class RestrictedSource extends Error {}
+
+// No implicit data substitution. A caller must independently authorize OKX.
+export async function fetchMarket(symbol: string, interval: Interval, limit: number,
+  signal: AbortSignal, provider: MarketProvider, fallback?: 'okx') {
+  if (fallback && (provider !== 'binance' || fallback !== 'okx' || limit > 300 ||
+      !/^[A-Z0-9]+USDT$/.test(symbol) || !['1m','3m','5m','15m','30m','1h','2h','4h','6h','12h','1d','3d','1w','1M'].includes(interval))) {
+    throw new RangeError('OKX fallback requires a Binance USDT spot symbol, supported interval and limit <=300')
+  }
+  signal.throwIfAborted()
+  try {
+    return {provider, candles:await fetchKlines(symbol, interval, limit, signal, provider)}
+  } catch (error) {
+    signal.throwIfAborted()
+    if (!fallback || !(error instanceof RestrictedSource)) throw error
+    return {provider:fallback, candles:await fetchKlines(symbol, interval, limit, signal, fallback)}
+  }
 }

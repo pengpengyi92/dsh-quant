@@ -23,7 +23,7 @@ import { factorCorrelation } from './dsh-ml/factor-corr.js'
 import { deflatedSharpe } from './dsh-ml/deflated-sharpe.js'
 import { parameterSensitivity } from './dsh-ml/sensitivity.js'
 import { rebalanceSchedule } from './dsh-ml/rebalance.js'
-import { INTERVALS, MARKET_PROVIDERS, fetchKlines } from './dsh-data/market.js'
+import { INTERVALS, MARKET_PROVIDERS, fetchMarket } from './dsh-data/market.js'
 import { accessReadiness, adviseChannels, channelAccessGuide, compareChannels, findChannel, searchChannels } from './dsh-data/data-guide.js'
 import { annotateSeries, candlesCheck, seriesQuality, seriesStats } from './dsh-data/stats.js'
 import { dataQualityReport } from './dsh-data/quality.js'
@@ -63,7 +63,7 @@ export { factorCorrelation } from './dsh-ml/factor-corr.js'
 export { deflatedSharpe } from './dsh-ml/deflated-sharpe.js'
 export { parameterSensitivity } from './dsh-ml/sensitivity.js'
 export { rebalanceSchedule } from './dsh-ml/rebalance.js'
-export { fetchKlines, parseKlines, parseOkxKlines, parseBybitKlines, parseSinaKlines, parseTencentKlines, parseYahooChart, INTERVALS, MARKET_PROVIDERS } from './dsh-data/market.js'
+export { fetchMarket, fetchKlines, parseKlines, parseOkxKlines, parseBybitKlines, parseSinaKlines, parseTencentKlines, parseYahooChart, INTERVALS, MARKET_PROVIDERS } from './dsh-data/market.js'
 export { ccxtHourlyCandles, CCXT_HOUR_MS } from './dsh-data/ccxt.js'
 export { DATA_CHANNELS, accessReadiness, adviseChannels, channelAccessGuide, compareChannels, findChannel, searchChannels } from './dsh-data/data-guide.js'
 export { annotateSeries, candlesCheck, seriesQuality, seriesStats } from './dsh-data/stats.js'
@@ -300,6 +300,10 @@ export function apply(ctx: Context) {
         type: 'string', enum: MARKET_PROVIDERS,
         description: 'Data provider: binance (default) / okx / bybit / sina / tencent / yahoo',
       },
+      fallback: {
+        type: 'string', enum: ['okx'] as const,
+        description: 'Explicitly allow independent OKX spot data only on a Binance location refusal. USDT, limit <=300. Venue and bar boundaries may differ.',
+      },
     },
     output: {
       schema: {
@@ -348,9 +352,9 @@ export function apply(ctx: Context) {
         throw new Error(`limit must be an integer in [1, 1000], got ${limit}`)
       }
       const signal = AbortSignal.any([exec.signal, AbortSignal.timeout(15_000)])
-      const candles = await fetchKlines(args.symbol, interval, limit, signal, provider)
+      const {candles, provider: source} = await fetchMarket(args.symbol, interval, limit, signal, provider, args.fallback)
       if (candles.length === 0) throw new Error(`no candles returned for ${args.symbol} ${interval}`)
-      return { symbol: args.symbol, interval, provider, candles }
+      return { symbol: args.symbol, interval, provider: source, candles }
     },
   }))
 
