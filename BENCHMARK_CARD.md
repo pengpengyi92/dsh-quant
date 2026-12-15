@@ -1,5 +1,9 @@
 # dsh-quant release verification
 
+## 0.92.1 · candidate
+
+Baseline: five unseeded indicators. Change: add cash accounting, time-series factor and drawdown paths with seeded inputs. Measure: two independent 8 × 100 smoke runs, untimed validation. Result: identical fixture digest, slowest averages 0.455 and 0.655 ms. Trade-off: runtime noise, no production scalability estimate (UNMEASURED). Next Action: compare on pinned hardware. [Receipts and constraints](docs/MAINTENANCE-0921.md).
+
 ## Visualization is also a reconciliation tool - 2026-11-14
 
 - **Baseline**: working CCXT example not yet announced in164;12 rendering/reporting candidates unpinned; existing ChartData available, no dedicated safe synthetic multi-view example.

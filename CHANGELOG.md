@@ -6,6 +6,13 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### 0.92.1 candidate
+
+- Preserve @Citrus086's #170 accounting patch with per-bar reconciliation, true exit fixtures and prefix regressions.
+- Start factor decay at t+1 rather than t+2. First decay now equals IC; old decay charts must be regenerated.
+- Add opt-in venue fallback, hourly/UTC interval tests and the portable dsh.research/1 contract.
+- Replace moving trade-count assertions with ledger checks. Add seeded benchmark paths. See [maintenance](docs/MAINTENANCE-0921.md).
+
 ### Fixed
 
 - Backtest cash accounting: the signal, stop-loss and take-profit exit branches
