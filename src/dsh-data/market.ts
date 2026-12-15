@@ -59,6 +59,7 @@ const YAHOO_RANGE: { max: number; range: string }[] = [
 
 /** Binance interval → OKX bar 映射（相同则省略）。 */
 const OKX_INTERVAL: Record<string, string> = {
+  '1h':'1H', '2h':'2H', '4h':'4H', '6h':'6H', '12h':'12H',
   '1d': '1D', '3d': '3D', '1w': '1W', '1M': '1M',
 }
 /** Binance interval → Bybit interval 映射。 */
@@ -116,7 +117,7 @@ export async function fetchKlines(
   }
   if (!res.ok) {
     const body = await res.text().catch(() => '')
-    const restricted = res.status === 451 || /restricted location/i.test(body)
+    const restricted = res.status === 451 || ((res.status === 403 || res.status === 400) && /restricted location/i.test(body))
     const message = `market fetch failed for ${symbol} ${interval}: HTTP ${res.status} ${body.slice(0, 200)}`
     throw restricted ? new RestrictedSource(message) : new Error(message)
   }
@@ -179,8 +180,10 @@ async function fetchOkxKlines(
   interval: Interval,
   limit: number,
   signal: AbortSignal,
+  utc = false,
 ): Promise<Candle[]> {
-  const bar = OKX_INTERVAL[interval] ?? interval
+  const code = OKX_INTERVAL[interval] ?? interval
+  const bar = utc && ['6H','12H','1D','3D','1W','1M'].includes(code) ? code + 'utc' : code
   const url = new URL(OKX_KLINE_URL)
   url.searchParams.set('instId', okxInstId(symbol))
   url.searchParams.set('bar', bar)
@@ -409,7 +412,7 @@ class RestrictedSource extends Error {}
 // No implicit data substitution. A caller must independently authorize OKX.
 export async function fetchMarket(symbol: string, interval: Interval, limit: number,
   signal: AbortSignal, provider: MarketProvider, fallback?: 'okx') {
-  if (fallback && (provider !== 'binance' || fallback !== 'okx' || limit > 300 ||
+  if (fallback !== undefined && (!Number.isInteger(limit) || limit < 1 || provider !== 'binance' || fallback !== 'okx' || limit > 300 ||
       !/^[A-Z0-9]+USDT$/.test(symbol) || !['1m','3m','5m','15m','30m','1h','2h','4h','6h','12h','1d','3d','1w','1M'].includes(interval))) {
     throw new RangeError('OKX fallback requires a Binance USDT spot symbol, supported interval and limit <=300')
   }
@@ -419,6 +422,6 @@ export async function fetchMarket(symbol: string, interval: Interval, limit: num
   } catch (error) {
     signal.throwIfAborted()
     if (!fallback || !(error instanceof RestrictedSource)) throw error
-    return {provider:fallback, candles:await fetchKlines(symbol, interval, limit, signal, fallback)}
+    return {provider:fallback, candles:await fetchOkxKlines(symbol, interval, limit, signal, true)}
   }
 }

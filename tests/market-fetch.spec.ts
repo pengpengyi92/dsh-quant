@@ -351,6 +351,7 @@ test('restricted Binance responses: one explicitly allowed venue switch, correct
     try {
       const result = await fetchMarket('BTCUSDT','1d',2,signal(),'binance','okx')
       assert.equal(result.provider,'okx')
+      assert.equal(new URL(fake.calls[1]!.url).searchParams.get('bar'),'1Dutc')
       assert.ok(result.candles.length)
       assert.deepEqual(fake.calls.map(c=>new URL(c.url).hostname),['api.binance.com','www.okx.com'])
     } finally {fake.restore()}
@@ -359,7 +360,7 @@ test('restricted Binance responses: one explicitly allowed venue switch, correct
 test('no hidden routing, cancellation, throttling and input validation', async () => {
   const ac = new AbortController()
   let count = 0
-  const fake = mockFetch(()=>json({msg:'no'},++count === 2 ? 429 : 451))
+  const fake = mockFetch(()=>json({msg:'restricted location'},++count === 2 ? 429 : 451))
   try {
     await assert.rejects(fetchMarket('BTCUSDT','1d',2,signal(),'binance'),/451/)
     await assert.rejects(fetchMarket('BTCUSDT','1d',2,signal(),'binance','okx'),/429/)
@@ -368,4 +369,14 @@ test('no hidden routing, cancellation, throttling and input validation', async (
     await assert.rejects(fetchMarket('BTCUSDT','1d',400,signal(),'binance','okx'),RangeError)
     assert.equal(fake.calls.length,2)
   } finally {fake.restore()}
+})
+
+test('hourly fallback requests use the documented OKX casing and UTC boundary', async () => {
+  for (const [interval,code] of [['1h','1H'],['6h','6Hutc'],['1M','1Mutc']] as const) {
+    const fake=mockFetch(url=>url.includes('binance')?json({},451):json({code:'0',data:OKX_ROWS}))
+    try {
+      await fetchMarket('BTCUSDT',interval,2,signal(),'binance','okx')
+      assert.equal(new URL(fake.calls[1]!.url).searchParams.get('bar'),code)
+    } finally { fake.restore() }
+  }
 })
