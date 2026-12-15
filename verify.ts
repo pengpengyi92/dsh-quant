@@ -290,7 +290,12 @@ const mt = await call('quant_metrics', { equityCurve: bt.value.equityCurve, trad
 assert(!mt.isError, 'metrics should succeed')
 console.log('metrics:         total', mt.value.totalReturnPct.toFixed(2) + '%', '| maxDD', mt.value.maxDrawdownPct.toFixed(2) + '%', '| sharpe', mt.value.sharpe.toFixed(3))
 console.log('                 calmar', mt.value.calmar.toFixed(3), '| sortino', mt.value.sortino.toFixed(3), '| win', mt.value.winRate.toFixed(1) + '%', '| PF', String(mt.value.profitFactor))
-assert(mt.value.tradeMetrics.tradeCount === 3, 'trade metrics count')
+// The real window moves. Count actual entries (including an open tail), then reconcile net NAV.
+const ledger = bt.value.trades as {entryPrice:number; exitPrice:number|null}[]
+assert(mt.value.tradeMetrics.tradeCount === ledger.length, 'trade count must include every entry')
+const net = ledger.reduce((cash, t) => cash * (t.exitPrice ?? btCloses.at(-1)!) / t.entryPrice
+  * 0.999 * (t.exitPrice === null ? 1 : 0.999), 1)
+assert(Number.isFinite(net) && Math.abs(net - bt.value.equityCurve.at(-1)) < 1e-9, 'live trade ledger vs NAV')
 
 
 // 17) 量化基金模拟（1 亿 → 费后净值）
