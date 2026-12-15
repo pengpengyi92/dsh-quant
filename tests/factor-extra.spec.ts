@@ -14,13 +14,13 @@ test('factorEvaluate: 完美单调因子 → IC=1, RankIC=1', () => {
 
 test('factorEvaluate: IC 衰减逐 horizon 手算', () => {
   const r = factorEvaluate([1, 2, 3, 4, 5], [2, 3, 4, 5, 6], 5, 5, 3)
-  // n=4 配对：h=1: (1,4)(2,5)(3,6) → 1；h=2: (1,5)(2,6) → 1；h=3: (1,6) 单样本 → 0
-  assert.deepEqual(r.icDecay, [1, 1, 0])
+  // h=1: (1,3)..(4,6); h=2: (1,4)..(3,6); h=3: (1,5),(2,6); h=4: singleton.
+  assert.deepEqual(r.icDecay, [1, 1, 1])
 })
 
 test('factorEvaluate: 衰减 horizon 样本不足 → 0', () => {
   const r = factorEvaluate([1, 2, 3, 4, 5], [2, 3, 4, 5, 6], 5, 5, 5)
-  assert.deepEqual(r.icDecay, [1, 1, 0, 0, 0])
+  assert.deepEqual(r.icDecay, [1, 1, 1, 0, 0])
 })
 
 test('factorEvaluate: RankIC 对单调但不线性的序列 = 1，IC < 1', () => {
