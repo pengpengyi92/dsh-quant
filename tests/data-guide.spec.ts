@@ -7,15 +7,15 @@ import { test } from 'node:test'
 import { DATA_CHANNELS, accessReadiness, adviseChannels, channelAccessGuide, compareChannels, findChannel, searchChannels } from '../src/dsh-data/data-guide.ts'
 import { channelReliability } from '../src/dsh-data/quality.ts'
 
-test('知识库：16 个渠道齐全且字段完整', () => {
-  assert.equal(DATA_CHANNELS.length, 16)
+test('知识库：17 个渠道齐全且字段完整', () => {
+  assert.equal(DATA_CHANNELS.length, 17)
   for (const c of DATA_CHANNELS) {
     assert.ok(c.name && c.displayName && c.url && c.cost)
     assert.ok(c.dataTypes.length > 0 && c.setup.length > 0 && c.tutorialUrls.length > 0)
     assert.ok(c.bestFor.length > 0)
   }
   const names = DATA_CHANNELS.map(c => c.name)
-  assert.deepEqual(names, ['akshare', 'baostock', 'tushare', 'wind', 'ifind', 'sse', 'szse', 'csindex', 'tencent', 'yahoo', 'capital-generation', 'dsh-us-stocks', 'data-mcp', 'chinabond', 'cfets', 'siftingio'])
+  assert.deepEqual(names, ['akshare', 'baostock', 'tushare', 'wind', 'ifind', 'sse', 'szse', 'csindex', 'tencent', 'yahoo', 'capital-generation', 'dsh-us-stocks', 'data-mcp', 'chinabond', 'cfets', 'siftingio', 'bitpont'])
 })
 
 test('findChannel：按名字/展示名查找', () => {
@@ -44,12 +44,12 @@ test('searchChannels：免费渠道查询', () => {
 })
 
 test('searchChannels：空查询返回全部', () => {
-  assert.equal(searchChannels('').length, 16)
+  assert.equal(searchChannels('').length, 17)
 })
 
 test('compareChannels: 覆盖类型排前 + 覆盖标记', () => {
   const out = compareChannels('财务')
-  assert.equal(out.channels.length, 16)
+  assert.equal(out.channels.length, 17)
   assert.equal(out.channels[0]!.covers, true)
   assert.ok(out.channels.filter(c => c.covers).length >= 4)
   const tushare = out.channels.find(c => c.name === 'tushare')!
@@ -144,4 +144,28 @@ test('LLMQuant Data: listing/credentials do not upgrade data reliability or offi
   assert.deepEqual(channelReliability(['data-mcp']),
     channelReliability(['unreviewed-provider']).map(x => ({ ...x, channel: 'data-mcp' })))
   assert.ok(!adviseChannels({ dataType: '行情', purpose: 'official' }).some(x => x.name === 'data-mcp'))
+})
+
+test('Bitpont：匿名快照可发现，保留来源、额度、精度和许可限制', () => {
+  const c = findChannel('Bitpont')!
+  assert.equal(c.category, 'api-platform')
+  for (const q of ['gmx.markets', 'Arbitrum', '未平仓量']) {
+    assert.ok(searchChannels(q).some(x => x.channel === c))
+  }
+  for (const word of ['30 单位', '300 单位', '10,000', '无需注册']) assert.ok(c.cost.includes(word))
+  for (const word of ['@bitpont', '7849299359', '再分发', '兼容性未验证']) assert.ok(c.notes?.includes(word))
+  assert.ok(c.tutorialUrls.includes('https://www.bitpont.com/terms/'))
+  const g = channelAccessGuide(c.name)
+  assert.ok(accessReadiness(c.name).ready)
+  assert.match(g.example!, /read\/gmx\.markets/)
+  assert.match(g.fallback!, /Retry-After/)
+  for (const word of ['BigInt', 'observedAt', 'updatedAt', '不补零']) assert.ok(g.steps.join(' ').includes(word))
+})
+
+test('Bitpont：不作为历史、官方或已测质量来源', () => {
+  assert.equal(compareChannels('历史 OHLCV').channels.find(x => x.name === 'bitpont')?.covers, false)
+  for (const purpose of ['official', 'backtest'] as const) {
+    assert.ok(!adviseChannels({ dataType: '未平仓量', purpose }).some(x => x.name === 'bitpont'))
+  }
+  assert.deepEqual(channelReliability(['bitpont']), channelReliability(['unknown']).map(x => ({ ...x, channel: 'bitpont' })))
 })
