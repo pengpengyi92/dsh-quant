@@ -42,6 +42,7 @@ test('obv: 手算', () => {
   const close = [10, 11, 10, 12]
   const volume = [100, 150, 120, 200]
   assert.deepEqual(obv(close, volume), [0, 150, 30, 230])
+  assert.deepEqual(obv([], []), []) // 空序列 → 空
   assert.throws(() => obv([1, 2], [1]), /equal length/)
 })
 

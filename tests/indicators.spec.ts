@@ -93,11 +93,15 @@ test('atr: 手算（high/low/close 样例）', () => {
   const close = [1, 2, 3, 4, 5, 6, 7, 8]
   const out = atr(high, low, close, 3)
   assert.equal(out.length, 8)
-  // TR = [2,3,3,3,3,3,3,3]（|h-pc| 主导）
-  // ATR[3] = mean(2,3,3) = 8/3；之后递归 (prev*2 + TR[i])/3
-  assert.ok(Math.abs(out[3]! - 8 / 3) < 1e-9)
-  assert.ok(Math.abs(out[4]! - (8 / 3 * 2 + 3) / 3) < 1e-9)
-  assert.equal(out[7] !== null, true)
+  // TR[1..7] = 3（|h-pc| 主导）→ ATR[3] = mean(TR[1..3]) = 3，之后保持 3
+  assert.deepEqual(out.slice(0, 3), [null, null, null])
+  for (let i = 3; i < 8; i++) assert.ok(Math.abs(out[i]! - 3) < 1e-9, `atr${i}=${out[i]}`)
+})
+
+test('atr: 当根 TR 计入当根 ATR（手算）', () => {
+  // TR[1..3] = [2.5, 2, 8]，w=2：ATR[2] = (2.5+2)/2 = 2.25，ATR[3] = (2.25+8)/2 = 5.125
+  const out = atr([10, 12, 13, 20], [9, 10, 11, 12], [9.5, 11, 12, 18], 2)
+  assert.deepEqual(out, [null, null, 2.25, 5.125])
 })
 
 test('atr: 长度不等抛错', () => {
