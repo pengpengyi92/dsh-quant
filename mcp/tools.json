@@ -1,8 +1,8 @@
 {
   "generator": "scripts/gen-tools-json.ts",
   "package": "dsh-quant",
-  "generatedAt": "2026-08-17T03:18:02.345Z",
-  "toolCount": 46,
+  "generatedAt": "2026-12-15T14:47:21.316Z",
+  "toolCount": 59,
   "note": "Model-visible schemas extracted from ctx.tools.schemas() at runtime — always matches the shipped code.",
   "tools": [
     {
@@ -218,6 +218,13 @@
               "sina",
               "tencent",
               "yahoo"
+            ]
+          },
+          "fallback": {
+            "type": "string",
+            "description": "Explicitly allow independent OKX spot data only on a Binance location refusal. USDT, limit <=300. Venue and bar boundaries may differ.",
+            "enum": [
+              "okx"
             ]
           }
         },
@@ -643,6 +650,41 @@
       }
     },
     {
+      "name": "quant_portfolio_optimize",
+      "description": "Portfolio weight optimizer: maxSharpe (mean-variance), minVar (minimum variance), or riskParity (equal risk contribution). Input: return matrix (rows = time, cols = assets). Returns weights (non-negative, sum 1), portfolio annual return/vol/Sharpe, per-asset Sharpe, and concentration. Use quant_backtest_portfolio to backtest the optimized weights.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "returns": {
+            "type": "array",
+            "description": "Return matrix: rows = time points, cols = assets (all rows same length)",
+            "items": {
+              "type": "array",
+              "items": {
+                "type": "number"
+              }
+            }
+          },
+          "method": {
+            "type": "string",
+            "description": "Optimization objective (default maxSharpe)",
+            "enum": [
+              "maxSharpe",
+              "minVar",
+              "riskParity"
+            ]
+          },
+          "iterations": {
+            "type": "integer",
+            "description": "Risk-parity iterations (default 50)"
+          }
+        },
+        "required": [
+          "returns"
+        ]
+      }
+    },
+    {
       "name": "quant_data_guide",
       "description": "Guide to China A-share / financial data channels: query by channel name (akshare, baostock, tushare, wind, ifind, sse, szse, csindex) or by data type (行情/财务/宏观/期货/指数/基金…). Returns structured channel info: url, cost, data types, setup steps, tutorials, best-for. This plugin ships channel knowledge, not data APIs — users bring their own credentials and budgets.",
       "parameters": {
@@ -823,6 +865,63 @@
       }
     },
     {
+      "name": "quant_data_pit",
+      "description": "AI-infra level data quality report on a value series: point-in-time check (look-ahead step detection), survivorship check (silent missing segments, tail truncation), and channel reliability ranking. Returns a health score 0-1 and per-check notes. Feed any price/return series (null = missing).",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "values": {
+            "type": "array",
+            "description": "Time-ordered series; null marks missing points",
+            "items": {
+              "oneOf": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          },
+          "channels": {
+            "type": "array",
+            "description": "Optional data channel names (e.g. binance, akshare, wind) for reliability ranking",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "values"
+        ]
+      }
+    },
+    {
+      "name": "quant_channel_guide",
+      "description": "Data channel access guide for agents: copy-paste setup steps, prerequisites, example call, and fallback for a named channel (akshare/tushare/baostock/binance/okx/bybit/yahoo/sina/tencent/wind/ifind). With --check it also reports access readiness (paid? needs credentials?).",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "channel": {
+            "type": "string",
+            "description": "Channel name, e.g. akshare"
+          },
+          "check": {
+            "type": "boolean",
+            "description": "Also return access readiness assessment"
+          },
+          "hasCredentials": {
+            "type": "boolean",
+            "description": "Whether credentials are already available (for readiness)"
+          }
+        },
+        "required": [
+          "channel"
+        ]
+      }
+    },
+    {
       "name": "quant_factor_evaluate",
       "description": "Evaluate a predictive factor against forward returns (alphalens-style): IC (Pearson of factor vs next-period return), RankIC (Spearman rank correlation), IC decay across horizons, ICIR (rolling-IC stability), quantile bucket returns (default 5 groups by factor value), long-short spread, turnover (group-change frequency) and factor autocorrelation. Pass single-asset time series (factor[i] predicts forwardReturns[i+1]) or flattened cross-sections. This plugin ships methods, not data — adapt your own series.",
       "parameters": {
@@ -862,6 +961,37 @@
       }
     },
     {
+      "name": "quant_ic_decay",
+      "description": "Analyze how a factor prediction decays across horizons: IC per horizon h (factor[i] vs cumulative returns[i+1..i+h]), half-life (horizon where IC halves), best horizon (IC still above half-peak), and signal type (short/medium/long). Feed a factor series and its matching return series. Use to choose rebalance frequency before backtesting.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "factor": {
+            "type": "array",
+            "description": "Factor values (time series)",
+            "items": {
+              "type": "number"
+            }
+          },
+          "returns": {
+            "type": "array",
+            "description": "Return series, same length as factor (factor[i] predicts returns[i+1..])",
+            "items": {
+              "type": "number"
+            }
+          },
+          "maxHorizon": {
+            "type": "integer",
+            "description": "Max horizon to test (default 10)"
+          }
+        },
+        "required": [
+          "factor",
+          "returns"
+        ]
+      }
+    },
+    {
       "name": "quant_factor_combine",
       "description": "Combine multiple factors into one signal: z-score standardize each factor, weighted-sum (default equal weight), then cross-sectional rank-normalize to 0..1 (higher = better). Pass factor arrays of equal length. Use quant_factor_evaluate on the combined signal to validate it.",
       "parameters": {
@@ -887,6 +1017,191 @@
         },
         "required": [
           "factors"
+        ]
+      }
+    },
+    {
+      "name": "quant_layered_backtest",
+      "description": "Layered backtest: split assets into quantile layers each period by factor, hold the top layer (long) and bottom layer (short), rebalance every `horizon` bars with fees. Returns top/bottom/long-short equity curves, returns, and per-layer mean returns. Bridge from factor evaluation to a strategy sketch. Feed quant_factor_evaluate-style factor + return matrices.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "factor": {
+            "type": "array",
+            "description": "Factor matrix [time][asset]",
+            "items": {
+              "type": "array",
+              "items": {
+                "type": "number"
+              }
+            }
+          },
+          "returns": {
+            "type": "array",
+            "description": "Return matrix [time][asset], same shape as factor",
+            "items": {
+              "type": "array",
+              "items": {
+                "type": "number"
+              }
+            }
+          },
+          "layers": {
+            "type": "integer",
+            "description": "Number of layers (default 5)"
+          },
+          "horizon": {
+            "type": "integer",
+            "description": "Rebalance period in bars (default 5)"
+          },
+          "feeRate": {
+            "type": "number",
+            "description": "One-way fee (default 0.001)"
+          }
+        },
+        "required": [
+          "factor",
+          "returns"
+        ]
+      }
+    },
+    {
+      "name": "quant_attribution",
+      "description": "Portfolio attribution: per-asset contribution (weight × return), optional factor-exposure contribution via regression (with R² and residual alpha). Input return matrix [time][asset], weights (sum 1), and optional factor exposures [time][asset][factor]. Answers \"where did the return come from\".",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "returns": {
+            "type": "array",
+            "description": "Return matrix [time][asset]",
+            "items": {
+              "type": "array",
+              "items": {
+                "type": "number"
+              }
+            }
+          },
+          "weights": {
+            "type": "array",
+            "description": "Asset weights (sum to 1)",
+            "items": {
+              "type": "number"
+            }
+          },
+          "factorExposures": {
+            "type": "array",
+            "description": "Optional factor exposures [time][asset][factor]",
+            "items": {
+              "type": "array",
+              "items": {
+                "type": "array",
+                "items": {
+                  "type": "number"
+                }
+              }
+            }
+          }
+        },
+        "required": [
+          "returns",
+          "weights"
+        ]
+      }
+    },
+    {
+      "name": "quant_factor_correlation",
+      "description": "Factor correlation analysis: pairwise Pearson matrix, high-correlation pairs (|ρ|>threshold), mean |ρ|, and effective independent factor count (eigenvalue-based). Answers \"are my factors redundant\". Feed factor series of equal length; use to deduplicate before combining.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "factors": {
+            "type": "array",
+            "description": "Factor series of equal length, e.g. [[momentum...], [value...]]",
+            "items": {
+              "type": "array",
+              "items": {
+                "type": "number"
+              }
+            }
+          },
+          "factorNames": {
+            "type": "array",
+            "description": "Optional factor names",
+            "items": {
+              "type": "string"
+            }
+          },
+          "threshold": {
+            "type": "number",
+            "description": "High-correlation threshold (default 0.7)"
+          }
+        },
+        "required": [
+          "factors"
+        ]
+      }
+    },
+    {
+      "name": "quant_deflated_sharpe",
+      "description": "Deflated Sharpe Ratio (Bailey & López de Prado): correct an observed Sharpe for the number of trials (parameter searches, factor counts, strategy counts) and series length. Returns the minimum significant Sharpe, deflated Sharpe, p-value, and a significant flag. Use after any backtest that involved tuning — the gold standard against overfitting.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "observedSharpe": {
+            "type": "number",
+            "description": "Observed annualized Sharpe from the backtest"
+          },
+          "numPeriods": {
+            "type": "integer",
+            "description": "Number of return periods (e.g. trading days)"
+          },
+          "numTrials": {
+            "type": "integer",
+            "description": "Number of trials/parameter-combinations tried (default 1)"
+          },
+          "skewness": {
+            "type": "number",
+            "description": "Return skewness (default 0)"
+          },
+          "kurtosis": {
+            "type": "number",
+            "description": "Excess kurtosis (default 0)"
+          }
+        },
+        "required": [
+          "observedSharpe",
+          "numPeriods"
+        ]
+      }
+    },
+    {
+      "name": "quant_parameter_sensitivity",
+      "description": "Parameter sensitivity analysis: scan a strategy parameter across [base×(1±range)] grid, evaluate a metric function at each point, and report robustness (0 = needle-sharp optimal, 1 = flat plateau). Pass a callback via the metricFn identifier — in dsh, provide the backtest metric values directly as an array, or use the tool with a small grid to detect overfitting.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "baseValue": {
+            "type": "number",
+            "description": "Base parameter value"
+          },
+          "range": {
+            "type": "number",
+            "description": "Scan range ratio, e.g. 0.2 = ±20% (default 0.2)"
+          },
+          "steps": {
+            "type": "integer",
+            "description": "Grid steps including base (default 9)"
+          },
+          "metricValues": {
+            "type": "array",
+            "description": "Pre-computed metric at each grid point (alternative to metricFn)",
+            "items": {
+              "type": "number"
+            }
+          }
+        },
+        "required": [
+          "baseValue"
         ]
       }
     },
@@ -1195,6 +1510,45 @@
         },
         "required": [
           "returns"
+        ]
+      }
+    },
+    {
+      "name": "quant_stress_test",
+      "description": "Portfolio stress test: estimate loss under common market scenarios (mild drop, crash, liquidity crisis, vol spike, correlation rise) given asset weights, betas and annual volatilities. Returns per-scenario loss %, worst scenario, portfolio vol, and beta-based risk notes. The \"how much do I lose in a crash\" answer.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "weights": {
+            "type": "array",
+            "description": "Asset weights (sum to 1)",
+            "items": {
+              "type": "number"
+            }
+          },
+          "betas": {
+            "type": "array",
+            "description": "Per-asset market beta",
+            "items": {
+              "type": "number"
+            }
+          },
+          "assetVolsPct": {
+            "type": "array",
+            "description": "Per-asset annualized vol %",
+            "items": {
+              "type": "number"
+            }
+          },
+          "correlation": {
+            "type": "number",
+            "description": "Asset-market average correlation (default 0.6)"
+          }
+        },
+        "required": [
+          "weights",
+          "betas",
+          "assetVolsPct"
         ]
       }
     },
@@ -1572,6 +1926,155 @@
         "required": [
           "close",
           "orders"
+        ]
+      }
+    },
+    {
+      "name": "quant_trade_quality",
+      "description": "Trade quality analysis on execution fills (from quant_execute_sim): fill rate, total/average slippage (bps), buy/sell counts, average fill value, and optional holding-period bars. Answers \"did the execution behave \" + realistically\" — the bridge from simulation to live expectations.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "fills": {
+            "type": "array",
+            "description": "Fills from quant_execute_sim result",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "orderIndex": {
+                  "type": "integer"
+                },
+                "side": {
+                  "type": "string",
+                  "enum": [
+                    "buy",
+                    "sell"
+                  ]
+                },
+                "fillIndex": {
+                  "type": "integer"
+                },
+                "fillPrice": {
+                  "type": "number"
+                },
+                "quantity": {
+                  "type": "number"
+                },
+                "value": {
+                  "type": "number"
+                },
+                "fee": {
+                  "type": "number"
+                },
+                "slippageCost": {
+                  "type": "number"
+                },
+                "cashAfter": {
+                  "type": "number"
+                },
+                "positionAfter": {
+                  "type": "number"
+                },
+                "equityAfter": {
+                  "type": "number"
+                }
+              },
+              "required": [
+                "orderIndex",
+                "side",
+                "fillIndex",
+                "fillPrice",
+                "quantity",
+                "value",
+                "fee",
+                "slippageCost",
+                "cashAfter",
+                "positionAfter",
+                "equityAfter"
+              ]
+            }
+          },
+          "unfilledOrders": {
+            "type": "integer",
+            "description": "Count of unfilled orders (default 0)"
+          },
+          "holdingPeriodBars": {
+            "type": "array",
+            "description": "Optional per-trade holding periods in bars",
+            "items": {
+              "type": "integer"
+            }
+          }
+        },
+        "required": [
+          "fills"
+        ]
+      }
+    },
+    {
+      "name": "quant_trading_cost",
+      "description": "Trading cost model: commission + slippage (half-spread) + market impact (Almgren-Chriss style: ∝ σ × sqrt(participation)). Input quantity/price, commission rate, spread bps, annual vol, optional daily ADV. Answers \"what does this order really cost\" — the cost gate before backtests.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "quantity": {
+            "type": "number",
+            "description": "Order quantity"
+          },
+          "price": {
+            "type": "number",
+            "description": "Reference price"
+          },
+          "commissionRate": {
+            "type": "number",
+            "description": "Commission rate (default 0.001 = 10bps)"
+          },
+          "spreadBps": {
+            "type": "number",
+            "description": "Bid-ask spread bps (default 5)"
+          },
+          "annualVolPct": {
+            "type": "number",
+            "description": "Annualized vol % (default 30)"
+          },
+          "dailyAdv": {
+            "type": "number",
+            "description": "Daily average dollar volume (for impact; omit to skip)"
+          },
+          "participationRate": {
+            "type": "number",
+            "description": "Participation rate (default 0.01)"
+          }
+        },
+        "required": [
+          "quantity",
+          "price"
+        ]
+      }
+    },
+    {
+      "name": "quant_rebalance_schedule",
+      "description": "Rebalance schedule optimizer: trade off tracking drift vs trading cost across frequencies (1..maxFrequency). Input per-period drift ratio and per-rebalance cost; returns the optimal frequency and a cost breakdown. Answers \"how often should I rebalance\" — pairs with quant_portfolio_optimize.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "driftPerPeriod": {
+            "type": "number",
+            "description": "Per-period weight drift ratio (e.g. 0.01 = 1%)"
+          },
+          "costPerRebalance": {
+            "type": "number",
+            "description": "Cost per rebalance ratio (e.g. 0.002 = 20bps)"
+          },
+          "maxFrequency": {
+            "type": "integer",
+            "description": "Max frequency to evaluate (default 60)"
+          }
+        },
+        "required": [
+          "driftPerPeriod",
+          "costPerRebalance"
         ]
       }
     },

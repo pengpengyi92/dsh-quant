@@ -25,7 +25,9 @@ commercial/non-personal use needs separate permission. Do not bypass regional,
 authorization or rate-limit denials. The demo refuses redirects/unknown endpoints.
 
 The root runtime has **no CCXT dependency**. Only this opt-in folder installs
-CCXT4.5.92 (MIT, approximately70.5MB unpacked) and patched undici7.30.1 (MIT).
+CCXT 4.5.92 (MIT, approximately 70.5 MB unpacked) with example-only
+overrides for undici 7.30.1 and ws 8.23.4. Keep the lockfile and the audit
+gate in sync when updating CCXT. The example uses REST, not WebSockets.
 The lock pins the transitive override, too. CCXT's published npm version is
 4.5.92 but its exported JS version is4.5.91; both observations are recorded.
 Do not silently equate the string with a different package installation.

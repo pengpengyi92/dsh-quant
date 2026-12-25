@@ -1,5 +1,11 @@
 # Release delivery TODO
 
+## 0.92.1 review
+
+- [ ] P0: resolve the example audit independently; verify a clean host and consumer matrix against the final candidate before integration.
+- [ ] P1: reproduce Desktop #105 with sanitized details; verify the chart adapter on an actual host.
+- [ ] P2: add a deterministic inventory and queue simulator before claiming #112 coverage.
+
 ## Data visualization / community follow-up - 2026-11-14
 
 - [x] P1: Publish/read back CCXT working-example reply in Discussion164 with commands, benchmark, rights limits and thanks/collaboration.

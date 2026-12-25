@@ -223,8 +223,8 @@ export const DATA_CHANNELS: DataChannel[] = [
     dataTypes: ['美股行情', 'ETF', '外汇', '大宗商品', '加密货币', '历史 OHLCV', '实时参考行情', 'agent-native 数据接口'],
     setup: [
       '在 sifting.io 注册，自行确认市场权限、配额与用途许可；API Key 仅从环境变量/秘密管理注入，不提交到仓库',
-      'REST：https://api.sifting.io；使用 X-API-Key 请求头；历史 bars 使用 Accept-Encoding: gzip 与 cursor 分页，规范差异澄清前每页不超过 1000 条',
-      'WebSocket：wss://stream.sifting.io/ws/v1；文档使用 key 查询参数，须遮蔽连接 URL 日志；认证模式说明有差异，接入前确认',
+      'REST：https://api.sifting.io；使用 X-API-Key 请求头；历史 bars 使用 Accept-Encoding: gzip 与 cursor 分页，据投稿者 2026-12-07 补充，stocks 上限 1000、forex/commodities 2000、crypto 5000；调用前复查公开规范',
+      'WebSocket：wss://stream.sifting.io/ws/v1；投稿者说明可用首帧认证，优先避免在 URL 中传入凭据；未做带凭据实测',
       '可选官方 SDK：pip install siftingio / go get github.com/siftingio/sdk-go / npm install @siftingio/sdk；官方 MCP 见文档，但未做 dsh 兼容验证',
     ],
     tutorialUrls: [
@@ -239,6 +239,28 @@ export const DATA_CHANNELS: DataChannel[] = [
     ],
     bestFor: '自行评估跨市场 REST/JSON、WebSocket 与官方 MCP 的研究流程（附条件目录收录；未验证数据质量）',
     notes: '复核日期：2026-11-06；社区投稿：@aprsn（自述 Alper San、SiftingIO 创始人），来源：https://github.com/pengpengyi92/dsh-quant/issues/2#issuecomment-6659567979。仅核验公开文档、规范及 SDK 源码，未执行有效凭据 API 测试，未做正式 dsh 插件兼容性验证。历史深度为供应商声明：支持的股票/外汇 25+ 年、大宗商品 20+ 年、加密货币 10+ 年，依标的/粒度而异。聚合衍生参考值，非交易所原始行情；股票 bars 按规范未作拆股/分红复权。SDK/规范的 MIT 许可不授予行情数据使用权；展示、再分发、历史存储及 AI/ML 用途须按服务和上游许可确认，不代理或分发商业行情。',
+  },
+  {
+    name: 'bitpont',
+    displayName: 'Bitpont REST v1 · gmx.markets (Arbitrum)',
+    category: 'api-platform',
+    url: 'https://www.bitpont.com/developers/free-access/',
+    cost: '公开 GET 免费，无需注册、API Key 或钱包。默认每 IP 30 单位/分钟，每服务进程共享 300 单位/分钟、10,000 单位/24 小时，配置可变',
+    dataTypes: ['加密货币衍生品快照', 'GMX 多空未平仓量快照', 'Arbitrum 市场快照'],
+    setup: [
+      'GET https://www.bitpont.com/api/v1/read/gmx.markets',
+      '按 observedAt（观测）区分快照，核对 markets[].updatedAt（市场更新），均按 Unix 毫秒检查。servedAt 可能来自缓存',
+      '按 network + 小写 address 查重，隔离重复、缺失、过期及 available 非 true 的行，不补零',
+      'longInterest / shortInterest 保留十进制整数字符串，仅在同一市场用 BigInt 比较，不按美元或代币 decimals 换算',
+    ],
+    tutorialUrls: [
+      'https://www.bitpont.com/developers/api-reference/',
+      'https://www.bitpont.com/assets/docs/bitpont-openapi.json',
+      'https://www.bitpont.com/terms/',
+      'https://github.com/pengpengyi92/dsh-quant/blob/master/docs/data-sources/BITPONT.md',
+    ],
+    bestFor: '部分 GMX 市场的多空未平仓量快照结构检查，仅供评估，不提供历史序列',
+    notes: '2026-12-20 附条件收录。@bitpont（自述 Bitpont 团队）投稿 https://github.com/pengpengyi92/dsh-quant/issues/2#issuecomment-7849299359 。匿名抽查仅一个观测时点，数据准确性和 dsh 插件兼容性未验证。集成材料许可不授予行情再分发权，存储、商用及训练需核对条款和上游权利。',
   },
 ]
 
@@ -444,6 +466,11 @@ export function channelAccessGuide(channel: string): ChannelAccessGuide {
       prerequisites: ['Wind 商业账号'],
       example: 'w.wsd("000001.SH", "close", "2024-01-01", "2024-12-31")',
       fallback: '无免费替代（如需免费先 akshare）',
+    },
+    bitpont: {
+      prerequisites: ['公开只读访问，先确认数据用途许可与共享配额'],
+      example: 'GET https://www.bitpont.com/api/v1/read/gmx.markets',
+      fallback: '429 按 Retry-After 退避。partial、stale 或观测时间未知时隔离快照。就绪仅表示无需凭据，未认证质量或兼容性',
     },
     siftingio: {
       prerequisites: ['SiftingIO 账号与自有 API Key（通过环境变量/秘密管理注入）', '确认市场权限、套餐配额及数据用途许可'],
