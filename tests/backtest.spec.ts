@@ -4,7 +4,7 @@
  */
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { backtestGrid, backtestMaCross } from '../src/dsh-ml/backtest.ts'
+import { backtestBollingerBreakout, backtestGrid, backtestMaCross, backtestRsiReversion } from '../src/dsh-ml/backtest.ts'
 
 test('backtest: V 形序列 — 一次买入持有到末尾（open trade）', () => {
   const close = [10, 9, 8, 7, 6, 5, 6, 7, 8, 9, 10, 11, 12]
@@ -32,11 +32,92 @@ test('backtest: V 形后回落 — 完整买卖周期 + 双边手续费', () => 
   assert.equal(t.entryIndex, 8)
   assert.equal(t.exitIndex, 13)
   assert.equal(t.exitPrice, 7)
+  // 毛收益：只含价差，不含手续费
   assert.ok(Math.abs(t.returnPct! - (7 / 8 - 1)) < 1e-9)
-  // 空仓收尾：cash = (1-fee)^2 = 0.998001
+  // 空仓收尾：cash = (7/8) * (1-fee)^2（价差 × 双边手续费），issue #166
+  const expectedCash = (7 / 8) * 0.999 * 0.999
   assert.equal(out.position[13], 0)
-  assert.ok(Math.abs(out.equityCurve[13]! - 0.998001) < 1e-9)
-  assert.ok(Math.abs(out.totalReturnPct - (0.998001 - 1) * 100) < 1e-6)
+  assert.ok(Math.abs(out.equityCurve[13]! - expectedCash) < 1e-12)
+  assert.ok(Math.abs(out.totalReturnPct - (expectedCash - 1) * 100) < 1e-9)
+})
+
+test('backtest #166: 盈利平仓 — 价差进资金、双边手续费扣资金', () => {
+  const close = [10, 9, 8, 7, 6, 5, 6, 7, 8, 9, 10, 11, 12, 11, 10, 9]
+  const out = backtestMaCross(close, 2, 3, 0.001)
+  assert.equal(out.trades.length, 1)
+  const t = out.trades[0]!
+  assert.equal(t.entryIndex, 8)
+  assert.equal(t.entryPrice, 8)
+  assert.equal(t.exitIndex, 15)
+  assert.equal(t.exitPrice, 9)
+  assert.equal(t.exitReason, 'signal')
+  // 毛收益：纯价差
+  assert.ok(Math.abs(t.returnPct! - (9 / 8 - 1)) < 1e-12)
+  // 净收益：买 8 卖 9，双边手续费
+  const net = (9 / 8) * 0.999 * 0.999
+  assert.ok(Math.abs(out.equityCurve.at(-1)! - net) < 1e-12)
+  assert.ok(Math.abs(out.totalReturnPct - (net - 1) * 100) < 1e-9)
+})
+
+test('backtest #166: 零费率 — 净收益等于毛收益', () => {
+  const close = [10, 9, 8, 7, 6, 5, 6, 7, 8, 9, 10, 11, 12, 11, 10, 9]
+  const out = backtestMaCross(close, 2, 3, 0)
+  const t = out.trades[0]!
+  assert.ok(Math.abs(out.equityCurve.at(-1)! - 9 / 8) < 1e-12)
+  assert.ok(Math.abs(out.totalReturnPct - t.returnPct! * 100) < 1e-9)
+})
+
+test('backtest #166: 多笔平仓 — 权益 = ∏ 每笔净收益因子', () => {
+  const close = [10, 9, 8, 7, 6, 5, 7, 9, 11, 13, 11, 9, 7, 9, 11, 13, 15, 13, 11, 9, 7, 9, 11, 13]
+  const fee = 0.001
+  const out = backtestMaCross(close, 2, 3, fee)
+  const closed = out.trades.filter(t => t.exitIndex !== null)
+  assert.ok(closed.length >= 2, `expected >= 2 closed trades, got ${closed.length}`)
+  let expected = (1 - fee) ** (2 * closed.length)
+  for (const t of closed) expected *= t.exitPrice! / t.entryPrice
+  const open = out.trades.find(t => t.exitIndex === null)
+  if (open) expected *= (1 - fee) * (close.at(-1)! / open.entryPrice)
+  assert.ok(Math.abs(out.equityCurve.at(-1)! - expected) < 1e-12)
+})
+
+test('backtest #166: 止损路径 — 亏损单同样结算价差', () => {
+  const close = [10, 9, 8, 7, 6, 5, 6, 7, 8, 9, 10, 9, 7]
+  const out = backtestMaCross(close, 2, 3, 0.001, 0.02)
+  assert.equal(out.trades.length, 1)
+  const t = out.trades[0]!
+  assert.equal(t.exitReason, 'stop_loss')
+  assert.equal(t.entryPrice, 8)
+  assert.equal(t.exitPrice, 7)
+  const net = (7 / 8) * 0.999 * 0.999
+  assert.ok(Math.abs(out.equityCurve.at(-1)! - net) < 1e-12)
+})
+
+test('backtest #166: 尾部未平仓 — 只记市值，不结算价差', () => {
+  const close = [10, 9, 8, 7, 6, 5, 6, 7, 8, 9, 10, 11, 12]
+  const out = backtestMaCross(close, 2, 3, 0.001)
+  const t = out.trades[0]!
+  assert.equal(t.exitIndex, null)
+  assert.equal(t.returnPct, null)
+  assert.ok(Math.abs(out.equityCurve.at(-1)! - 0.999 * 12 / 8) < 1e-12)
+})
+
+test('backtest #166: RSI 反转 / 布林突破 — 平仓同样结算价差', () => {
+  const close = [10, 9, 8, 7, 6, 5, 6, 7, 8, 9, 10, 11, 12, 11, 10]
+  const fee = 0.001
+  const cases = [
+    backtestRsiReversion(close, 5, 30, 70, fee),
+    backtestBollingerBreakout(close, 5, 2, fee),
+  ]
+  for (const out of cases) {
+    let product = 1
+    for (const t of out.trades) {
+      if (t.exitIndex === null) continue
+      product *= (t.exitPrice! / t.entryPrice) * (1 - fee) ** 2
+    }
+    const open = out.trades.find(t => t.exitIndex === null)
+    const expected = open ? product * (1 - fee) * (close.at(-1)! / open.entryPrice) : product
+    assert.ok(Math.abs(out.equityCurve.at(-1)! - expected) < 1e-12)
+  }
 })
 
 test('backtest: 单调上升无交叉 → 无交易', () => {

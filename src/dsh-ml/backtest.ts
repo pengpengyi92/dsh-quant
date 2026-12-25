@@ -15,7 +15,10 @@ export interface BacktestTrade {
   exitIndex: number | null
   /** 出场价（null = 持仓到末尾未平仓） */
   exitPrice: number | null
-  /** 该笔收益（含手续费后的净收益率） */
+  /**
+   * 该笔毛收益率：只含买卖价差（exitPrice / entryPrice - 1），不含手续费。
+   * 手续费在资金侧结算，含费后的净收益请看 equityCurve / totalReturnPct。
+   */
   returnPct: number | null
   /** 出场原因：策略信号 / 止损 / 止盈 */
   exitReason?: 'signal' | 'stop_loss' | 'take_profit'
@@ -89,7 +92,7 @@ export function backtestMaCross(
     }
     if (pendingExit && holding) {
       const exitPrice = close[i]!
-      cash *= 1 - feeRate
+      cash *= exitPrice / entryPrice * (1 - feeRate)
       trades.push({
         entryIndex: entryIndex!,
         entryPrice,
@@ -105,7 +108,7 @@ export function backtestMaCross(
       const reason = stopTargetReason(close, i, entryPrice, stopLoss, takeProfit)
       if (reason !== undefined) {
         const exitPrice = close[i]!
-        cash *= 1 - feeRate
+        cash *= exitPrice / entryPrice * (1 - feeRate)
         trades.push({
           entryIndex: entryIndex!,
           entryPrice,
@@ -337,7 +340,7 @@ export function backtestBollingerBreakout(
     }
     if (pendingExit && holding) {
       const exitPrice = close[i]!
-      cash *= 1 - feeRate
+      cash *= exitPrice / entryPrice * (1 - feeRate)
       trades.push({ entryIndex: entryIndex!, entryPrice, exitIndex: i, exitPrice, returnPct: exitPrice / entryPrice - 1, exitReason: 'signal' })
       holding = false
       entryIndex = null
@@ -346,7 +349,7 @@ export function backtestBollingerBreakout(
       const reason = stopTargetReason(close, i, entryPrice, stopLoss, takeProfit)
       if (reason !== undefined) {
         const exitPrice = close[i]!
-        cash *= 1 - feeRate
+        cash *= exitPrice / entryPrice * (1 - feeRate)
         trades.push({ entryIndex: entryIndex!, entryPrice, exitIndex: i, exitPrice, returnPct: exitPrice / entryPrice - 1, exitReason: reason })
         holding = false
         entryIndex = null
@@ -429,7 +432,7 @@ export function backtestRsiReversion(
     }
     if (pendingExit && holding) {
       const exitPrice = close[i]!
-      cash *= 1 - feeRate
+      cash *= exitPrice / entryPrice * (1 - feeRate)
       trades.push({ entryIndex: entryIndex!, entryPrice, exitIndex: i, exitPrice, returnPct: exitPrice / entryPrice - 1, exitReason: 'signal' })
       holding = false
       entryIndex = null
@@ -438,7 +441,7 @@ export function backtestRsiReversion(
       const reason = stopTargetReason(close, i, entryPrice, stopLoss, takeProfit)
       if (reason !== undefined) {
         const exitPrice = close[i]!
-        cash *= 1 - feeRate
+        cash *= exitPrice / entryPrice * (1 - feeRate)
         trades.push({ entryIndex: entryIndex!, entryPrice, exitIndex: i, exitPrice, returnPct: exitPrice / entryPrice - 1, exitReason: reason })
         holding = false
         entryIndex = null

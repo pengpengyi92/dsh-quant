@@ -6,6 +6,18 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Fixed
+
+- Backtest cash accounting: the signal, stop-loss and take-profit exit branches
+  applied only the exit fee (`cash *= 1 - feeRate`) and dropped the realized
+  price ratio, so a profitable round trip could leave the book below its
+  starting capital (`quant_backtest` on a buy-8/sell-9 series reported
+  `-0.20%` instead of `+12.28%`). Exit branches now apply
+  `cash *= exitPrice / entryPrice * (1 - feeRate)`, so a closed book's final
+  equity equals the product of its per-trade net factors. `trades[].returnPct`
+  is documented as the gross price return while `equityCurve`/`totalReturnPct`
+  stay net of fees. Fixes #166.
+
 ### Added
 
 - List JQ Factor Lab as an external, link-only factor/IC teaching reference
