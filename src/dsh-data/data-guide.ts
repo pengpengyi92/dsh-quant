@@ -223,8 +223,8 @@ export const DATA_CHANNELS: DataChannel[] = [
     dataTypes: ['美股行情', 'ETF', '外汇', '大宗商品', '加密货币', '历史 OHLCV', '实时参考行情', 'agent-native 数据接口'],
     setup: [
       '在 sifting.io 注册，自行确认市场权限、配额与用途许可；API Key 仅从环境变量/秘密管理注入，不提交到仓库',
-      'REST：https://api.sifting.io；使用 X-API-Key 请求头；历史 bars 使用 Accept-Encoding: gzip 与 cursor 分页，规范差异澄清前每页不超过 1000 条',
-      'WebSocket：wss://stream.sifting.io/ws/v1；文档使用 key 查询参数，须遮蔽连接 URL 日志；认证模式说明有差异，接入前确认',
+      'REST：https://api.sifting.io；使用 X-API-Key 请求头；历史 bars 使用 Accept-Encoding: gzip 与 cursor 分页，据投稿者 2026-12-07 补充，stocks 上限 1000、forex/commodities 2000、crypto 5000；调用前复查公开规范',
+      'WebSocket：wss://stream.sifting.io/ws/v1；投稿者说明可用首帧认证，优先避免在 URL 中传入凭据；未做带凭据实测',
       '可选官方 SDK：pip install siftingio / go get github.com/siftingio/sdk-go / npm install @siftingio/sdk；官方 MCP 见文档，但未做 dsh 兼容验证',
     ],
     tutorialUrls: [
