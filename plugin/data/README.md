@@ -21,7 +21,9 @@
 | [Realyujie/dsh-us-stocks](https://github.com/Realyujie/dsh-us-stocks) | MCP | 美股行情/财报/分析师一致预期 | dsh 内挂载；美股深度数据（dsh-quant 内置 yahoo 免费行情打底）|
 
 **内置对照**：`quant_market_fetch`（加密三所/A股/美股免费行情）+
-`quant_data_guide`（16 渠道知识库）+ `quant_data_quality`（体检）。
+`quant_data_guide`（17 渠道知识库）+ `quant_data_quality`（体检）。
+
+[Bitpont 审核记录](../../docs/data-sources/BITPONT.md)（@bitpont 投稿，附条件收录）。仅导航至部分 GMX 市场的未平仓量快照，未接入 provider，行情再分发权与插件兼容性未确认。
 
 **商业渠道目录**：[SiftingIO 审核记录](../../docs/data-sources/SIFTINGIO.md)
 （由 @aprsn 投稿，附条件收录）。公开 API/SDK/MCP 已作静态审阅；未执行有效凭据
