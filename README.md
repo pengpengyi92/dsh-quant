@@ -131,6 +131,11 @@ Existing tags are unchanged. See the [delivery record](release/0.92.0/DELIVERY.m
 
 ## Quick Install (dsh users)
 
+**GitHub install:** Download and verify the [v0.92.1 tarball](https://github.com/pengpengyi92/dsh-quant/releases/tag/v0.92.1),
+then run `npm install ./dsh-quant-0.92.1.tgz` in a compatible host project.
+The registry commands below require `npm view dsh-quant@0.92.1 version` to
+return `0.92.1`. [Delivery status](log/2026-12-25_release-0921.md).
+
 For the rc.5 CLI's `web` profile (use your actual profile name):
 
 ```sh
