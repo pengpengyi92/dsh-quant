@@ -167,8 +167,8 @@ export function bollinger(
 }
 
 /**
- * 平均真实波幅（Wilder）：TR = max(h-l, |h-pc|, |l-pc|)，首个 TR = h[0]-l[0]。
- * 第一个 ATR = 前 window 个 TR 的简单平均；之后递归平滑。
+ * 平均真实波幅（Wilder）：TR = max(h-l, |h-pc|, |l-pc|)，从 index 1 起（需要前收盘价）。
+ * 第一个 ATR = TR[1..window] 的简单平均；之后递归平滑，ATR[i] 包含当根 TR[i]。
  * 头部 window 个 null，第一个有效值在 index window。三个输入必须等长。
  */
 export function atr(
@@ -187,8 +187,7 @@ export function atr(
     return out
   }
   if (n < window + 1) return out
-  const tr: number[] = new Array(n)
-  tr[0] = high[0]! - low[0]!
+  const tr: number[] = new Array(n).fill(0)
   for (let i = 1; i < n; i++) {
     const h = high[i]!
     const l = low[i]!
@@ -196,12 +195,12 @@ export function atr(
     tr[i] = Math.max(h - l, Math.abs(h - pc), Math.abs(l - pc))
   }
   let prev = 0
-  for (let i = 0; i < window; i++) prev += tr[i]!
+  for (let i = 1; i <= window; i++) prev += tr[i]!
   prev /= window
   out[window] = prev
-  for (let i = window; i < n - 1; i++) {
+  for (let i = window + 1; i < n; i++) {
     prev = (prev * (window - 1) + tr[i]!) / window
-    out[i + 1] = prev
+    out[i] = prev
   }
   return out
 }
@@ -329,7 +328,6 @@ export function obv(close: readonly number[], volume: readonly number[]): number
   if (close.length !== volume.length) throw new RangeError('close/volume must have equal length')
   const out: number[] = new Array(n).fill(0)
   let acc = 0
-  out[0] = 0
   for (let i = 1; i < n; i++) {
     if (close[i]! > close[i - 1]!) acc += volume[i]!
     else if (close[i]! < close[i - 1]!) acc -= volume[i]!
