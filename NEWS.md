@@ -1,5 +1,11 @@
 # News
 
+## 0.92.1 - 2026-12-25
+
+Rebuild historical equity curves, ATR series and IC decay charts. See the
+[migration notes](CHANGELOG.md) and [tests](log/2026-12-25_indicator-settlement-and-data-review.md).
+The separate IDE remains a preview.
+
 ## 0.92.1 and Research IDE 0.2.0 · candidates · 2026-12-15
 
 Accounting and timing regressions, venue provenance and an offline research workspace.

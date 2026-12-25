@@ -6,7 +6,9 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
-### 0.92.1 candidate
+## [0.92.1] - 2026-12-25
+
+### Changed
 
 - Include the current bar in Wilder ATR and return an empty OBV for empty input (#174, @mario4tier). Recompute affected ATR series. The TA-Lib reference is test-only.
 - List Bitpont GMX snapshots conditionally (#172), not as historical prices. Pin ws only in the optional CCXT example. [Review and CI](log/2026-12-25_indicator-settlement-and-data-review.md).
