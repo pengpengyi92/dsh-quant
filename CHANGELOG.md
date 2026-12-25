@@ -8,6 +8,9 @@ All notable changes to this project are documented here. The format follows
 
 ### 0.92.1 candidate
 
+- Include the current bar in Wilder ATR and return an empty OBV for empty input (#174, @mario4tier). Recompute affected ATR series. The TA-Lib reference is test-only.
+- List Bitpont GMX snapshots conditionally (#172), not as historical prices. Pin ws only in the optional CCXT example. [Review and CI](log/2026-12-25_indicator-settlement-and-data-review.md).
+
 - Preserve @Citrus086's #170 accounting patch with per-bar reconciliation, true exit fixtures and prefix regressions.
 - Start factor decay at t+1 rather than t+2. First decay now equals IC; old decay charts must be regenerated.
 - Add opt-in venue fallback, hourly/UTC interval tests and the portable dsh.research/1 contract.

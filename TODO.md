@@ -2,7 +2,8 @@
 
 ## 0.92.1 review
 
-- [ ] P0: resolve the example audit independently; verify a clean host and consumer matrix against the final candidate before integration.
+- [x] P0: example audit and five-host consumer matrix passed on [integration and master](log/2026-12-25_indicator-settlement-and-data-review.md).
+- [ ] P1: agree on flat RSI and CCI conventions before any further indicator changes; retain a hand baseline and reference comparison.
 - [ ] P1: reproduce Desktop #105 with sanitized details; verify the chart adapter on an actual host.
 - [ ] P2: add a deterministic inventory and queue simulator before claiming #112 coverage.
 
@@ -11,7 +12,7 @@
 - [x] P1: Publish/read back CCXT working-example reply in Discussion164 with commands, benchmark, rights limits and thanks/collaboration.
 - [x] P1: Review12 visualization/reporting sources at fixed commits; preserve unknown SPDX/manual observations, NOTICE and AGPL boundaries; no upstream runtime certification.
 - [x] P1: Create deterministic80-bar synthetic SVG/ChartData example, scripted fixture accounting and null-gap/round-trip tests; no Kraken/private data in public plots.
-- [ ] P0: Fix confirmed closed-trade cash accounting #166 in a separately scoped PR before trusting MA-engine performance reports; current bug is NOT fixed by the catalog/example.
+- [x] P0: #166 closed by #170 with separate per-bar reconciliation in #171. Regenerate historical reports before comparing results.
 - [x] P1: Full362 source+4 reference checks and seven-job CI PASS; source/docs/log PR167 merged95af677. Existing newcomer tasks retained.
 
 ## First live data integration - 2026-11-14
