@@ -80,9 +80,6 @@ jobs:
           assert any(x['id'] == 'trading-volume-alpha' and x['publication'] for x in data['resources'])
           print('Public catalog JSON export OK:', data['summary'])
           PY
-          db.commit()
-          db.close()
-          PY
       - name: Upload generated SQLite catalog artifact
         uses: actions/upload-artifact@v4
         with:

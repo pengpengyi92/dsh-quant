@@ -1,0 +1,38 @@
+name: Publish public catalog snapshot
+
+on:
+  push:
+    branches: [master]
+    paths:
+      - "database/schema.sql"
+      - "database/seed.sql"
+      - "scripts/export-catalog.py"
+      - ".github/workflows/catalog-snapshot.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  export:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: true
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Generate from canonical SQLite schema and seed
+        run: python scripts/export-catalog.py --output database/catalog.json
+      - name: Commit updated public snapshot
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add database/catalog.json
+          if git diff --cached --quiet; then
+            echo "Catalog snapshot is already current."
+            exit 0
+          fi
+          git commit -m "chore(database): sync public catalog snapshot [skip ci]"
+          git push
