@@ -55,7 +55,15 @@ jobs:
           assert db.execute("SELECT profile_status FROM v_catalog_profile_completeness WHERE item_id='waditu-tushare'").fetchone()[0] == 'MINIMUM_PROFILE_COMPLETE'
           assert db.execute("SELECT COUNT(*) FROM v_module_catalog WHERE module_key='PDAT' AND item_id='waditu-tushare'").fetchone()[0] == 1
           assert db.execute('SELECT COUNT(*) FROM v_contribution_history').fetchone()[0] == 5
-          print('DSH Quant catalog and contribution ledger OK:', actual)
+          assert db.execute("SELECT COUNT(*) FROM catalog_entry WHERE collection='risk-plugin-candidate'").fetchone()[0] == 5
+          assert db.execute("SELECT COUNT(*) FROM catalog_entry WHERE collection='research-paper'").fetchone()[0] == 2
+          assert db.execute("SELECT COUNT(*) FROM catalog_entry WHERE collection='alpha-research-tool'").fetchone()[0] == 1
+          assert db.execute('SELECT COUNT(*) FROM research_publication').fetchone()[0] == 2
+          assert db.execute('SELECT COUNT(*) FROM publication_module_link').fetchone()[0] == 2
+          assert db.execute("SELECT COUNT(*) FROM v_module_research_papers WHERE module_key='PAAT'").fetchone()[0] == 2
+          assert db.execute("SELECT COUNT(*) FROM v_module_catalog WHERE module_key='PRT'").fetchone()[0] == 5
+          assert db.execute("SELECT COUNT(*) FROM v_module_catalog_links WHERE module_key='PAAT' AND item_id='trading-volume-alpha'").fetchone()[0] >= 3
+          print('DSH Quant catalog, risk candidates and research-paper registry OK:', actual)
           db.commit()
           db.close()
           PY
