@@ -19,3 +19,9 @@ SELECT * FROM v_module_release_status ORDER BY module_key,version;
 
 -- Contributions that still need validation or attribution review.
 SELECT contributor_login,pull_request_number,contribution_title,contribution_status,attribution_status FROM contribution_record WHERE contribution_status <> 'MERGED' OR attribution_status <> 'PRESERVED';
+
+-- Catalog sources assigned to each internal module.
+SELECT * FROM v_module_catalog ORDER BY module_key,display_name;
+
+-- Specifically inspect the PDAT source inventory.
+SELECT * FROM v_module_catalog WHERE module_key='PDAT' ORDER BY display_name;
