@@ -48,6 +48,8 @@ jobs:
           assert db.execute('SELECT COUNT(*) FROM contribution_record').fetchone()[0] == 5
           assert db.execute('SELECT COUNT(*) FROM contribution_module_link').fetchone()[0] == 9
           assert db.execute('SELECT COUNT(*) FROM module_release').fetchone()[0] == 5
+          assert db.execute('SELECT COUNT(*) FROM catalog_item_module_link').fetchone()[0] == 1
+          assert db.execute("SELECT COUNT(*) FROM v_module_catalog WHERE module_key='PDAT' AND item_id='waditu-tushare'").fetchone()[0] == 1
           assert db.execute('SELECT COUNT(*) FROM v_contribution_history').fetchone()[0] == 5
           print('DSH Quant catalog and contribution ledger OK:', actual)
           db.commit()
