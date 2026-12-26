@@ -2,7 +2,8 @@
 
 ## v0.93.0 — Reliability, Benchmark & DSH Quant Catalog (2026-12-26)
 
-- [x] Confirm current `benchmark/smoke.ts` has deterministic seeded fixtures, untimed warm-up/validation, eight cases, 100 measured iterations, per-call averages and the existing 2,000 ms smoke ceiling. Latest master CI is green; retain the actual run receipt in the PR/release record.
+- [x] Confirm `benchmark/smoke.ts` has deterministic seeded fixtures, untimed warm-up/validation, eight cases, 100 measured iterations, per-call averages and the existing 2,000 ms ceiling.
+- [x] Run `npm run bench` twice in CI and assert identical fixture SHA-256 and case definitions; timing values may vary. Node version and both outputs are retained in [CI run 51945685563](https://github.com/pengpengyi92/dsh-quant/actions/runs/51945685563). Close completed contributor task [#107](https://github.com/pengpengyi92/dsh-quant/issues/107).
 - [x] Add a DSH Quant-only relational catalog bootstrap with normalized item/entry/evidence/access tables and SQL query cookbook.
 - [x] Seed existing 11 data-source discovery records, six native market providers, four listed data-plugin entries, 45 FICC references and 12 visualization references; preserve source-specific observation dates and validation boundaries.
 - [x] Keep PQuant Research data, private PDAT implementation, credentials, raw vendor data and customer information out of this repository/database.
