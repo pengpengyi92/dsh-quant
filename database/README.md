@@ -34,6 +34,19 @@ Every catalog item can have multiple typed links in `catalog_link`, rather than 
 
 TuShare Pro has separate records for its official website (`https://tushare.pro`), GitHub SDK repository (`https://github.com/waditu/tushare`) and official API documentation. The database records link provenance and catalogued status; it does not claim that every link has been live-tested or that API access/data redistribution is licensed.
 
+
+## Minimum submission fields (flexible intake)
+
+We accept incomplete submissions and do **not** require every metadata field to be filled in. The minimum profile for an accepted/catalogued resource is:
+
+1. **Name** — required (catalog_item.display_name).
+2. **Website / landing page** — required as at least one usable primary website, product page or public repository link (catalog_link). A GitHub repository can serve as the landing page when no separate product website exists.
+3. **Owning module** — required (catalog_item_module_link): PDAT, PAAT, PCPT, PRT or PET.
+
+Everything else is optional at submission time: source repository (if different from the landing page), API documentation, SDK/package name, provider type, version/commit, license, pricing, authentication, quota, supported markets/data types, validation evidence, runtime status and notes. Unknown fields should stay NULL/UNKNOWN rather than be guessed.
+
+Incomplete discoveries can remain as drafts. v_catalog_profile_completeness flags whether the minimum three fields are present; maintainers can use it to identify records needing follow-up. This is intentionally a review convention, not a schema constraint that blocks early leads.
+
 ## Initial inventory
 
 Seed snapshot: 2026-12-26. It imports existing repository snapshots and directory entries:
