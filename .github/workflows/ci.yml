@@ -53,12 +53,18 @@ jobs:
           npm run bench | tee /tmp/bench-first.log
           npm run bench | tee /tmp/bench-second.log
           python3 - <<'PY'
-          import re
           from pathlib import Path
           def summary(path):
               lines = Path(path).read_text(encoding='utf-8').splitlines()
               fixture = next(line.split(':', 1)[1].strip() for line in lines if line.startswith('fixtures sha256:'))
-              cases = [m.group(1).strip() for line in lines if (m := re.match(r'^(.*?)\\s+[0-9]+\\.[0-9]+\\s+ms/call
+              cases = [line.rsplit(' ', 2)[0].strip() for line in lines if line.rstrip().endswith('ms/call')]
+              return fixture, cases
+          first = summary('/tmp/bench-first.log')
+          second = summary('/tmp/bench-second.log')
+          assert first[0] == second[0], (first[0], second[0])
+          assert first[1] == second[1] and len(first[1]) == 8, (first[1], second[1])
+          print('Benchmark repeatability OK:', first[0], first[1])
+          PY
       - name: Coverage gate
         run: |
           npm run test:cov 2>&1 | tee /tmp/cov.txt
