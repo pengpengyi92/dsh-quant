@@ -353,4 +353,9 @@ INSERT INTO module_release(module_release_id,module_key,version,release_status,m
 (3,'PCPT','0.93.0','MERGED_NOT_TAGGED','8b1b10866c0b267dd57170d3a4ba6324faa12599','https://github.com/pengpengyi92/dsh-quant/pull/177','https://github.com/pengpengyi92/dsh-quant/actions/runs/51945974627','v0.93.0 adds the shared SQLite catalog, provenance records and CI validation; module-level capabilities remain independently versioned in subsequent updates.','2026-12-26T12:11:35Z',NULL),
 (4,'PRT','0.93.0','MERGED_NOT_TAGGED','8b1b10866c0b267dd57170d3a4ba6324faa12599','https://github.com/pengpengyi92/dsh-quant/pull/177','https://github.com/pengpengyi92/dsh-quant/actions/runs/51945974627','v0.93.0 adds the shared SQLite catalog, provenance records and CI validation; module-level capabilities remain independently versioned in subsequent updates.','2026-12-26T12:11:35Z',NULL),
 (5,'PET','0.93.0','MERGED_NOT_TAGGED','8b1b10866c0b267dd57170d3a4ba6324faa12599','https://github.com/pengpengyi92/dsh-quant/pull/177','https://github.com/pengpengyi92/dsh-quant/actions/runs/51945974627','v0.93.0 adds the shared SQLite catalog, provenance records and CI validation; module-level capabilities remain independently versioned in subsequent updates.','2026-12-26T12:11:35Z',NULL);
+-- TuShare is already catalogued as a public data SDK, FICC reference and guide channel.
+-- Explicitly assign the shared catalog entity to PDAT without claiming a native provider/runtime integration.
+INSERT INTO catalog_item_module_link(item_id,module_key,ownership_role,mapping_note)
+VALUES ('waditu-tushare','PDAT','DATA_SOURCE_AND_CHANNEL_REFERENCE',
+        'TuShare Pro SDK/data channel is managed under PDAT. Existing collection records retain LINK_ONLY / GUIDE_ONLY / metadata-reviewed status; token, points and endpoint entitlements apply. No authenticated runtime request or redistribution right is implied.');
 COMMIT;
