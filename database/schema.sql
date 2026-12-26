@@ -13,3 +13,76 @@ CREATE INDEX IF NOT EXISTS idx_catalog_entry_license ON catalog_entry(code_licen
 CREATE INDEX IF NOT EXISTS idx_catalog_entry_observed ON catalog_entry(observed_at);
 CREATE VIEW IF NOT EXISTS v_data_sources AS SELECT i.item_id,i.display_name,i.repo_full_name,i.canonical_url,e.collection,e.category,e.role,e.code_license,e.integration_status,e.runtime_status,e.validation_status,e.data_rights_status,e.observed_at,e.source_url,e.notes FROM catalog_item i JOIN catalog_entry e USING(item_id) WHERE e.collection IN ('data-source-discovery','builtin-market-provider','data-plugin-directory','data-guide-channel');
 CREATE VIEW IF NOT EXISTS v_unverified_integrations AS SELECT * FROM v_data_sources WHERE COALESCE(integration_status,'') NOT IN ('BUILT_IN','RUNTIME_VERIFIED') OR COALESCE(runtime_status,'') IN ('NOT_RUN','NOT_RUN_UNLESS_SEPARATELY_EVIDENCED');
+
+-- Five internal pipeline modules and five public plugin slots.
+CREATE TABLE IF NOT EXISTS module_registry (
+  module_key TEXT PRIMARY KEY,
+  module_name TEXT NOT NULL,
+  source_package TEXT NOT NULL,
+  responsibility TEXT NOT NULL,
+  display_order INTEGER NOT NULL UNIQUE,
+  active INTEGER NOT NULL DEFAULT 1 CHECK(active IN (0,1))
+);
+CREATE TABLE IF NOT EXISTS plugin_slot_registry (
+  slot_key TEXT PRIMARY KEY,
+  slot_name TEXT NOT NULL,
+  responsibility TEXT NOT NULL,
+  display_order INTEGER NOT NULL UNIQUE
+);
+CREATE TABLE IF NOT EXISTS module_plugin_slot (
+  module_key TEXT NOT NULL REFERENCES module_registry(module_key) ON DELETE CASCADE,
+  slot_key TEXT NOT NULL REFERENCES plugin_slot_registry(slot_key) ON DELETE CASCADE,
+  mapping_note TEXT,
+  PRIMARY KEY(module_key, slot_key)
+);
+CREATE TABLE IF NOT EXISTS contribution_record (
+  contribution_id INTEGER PRIMARY KEY,
+  contributor_login TEXT NOT NULL,
+  pull_request_number INTEGER NOT NULL UNIQUE,
+  pull_request_url TEXT NOT NULL,
+  contribution_title TEXT NOT NULL,
+  contribution_type TEXT NOT NULL,
+  upstream_head_sha TEXT,
+  merge_commit_sha TEXT,
+  target_release TEXT,
+  contribution_status TEXT NOT NULL,
+  attribution_status TEXT NOT NULL DEFAULT 'PRESERVED',
+  merged_at TEXT,
+  feature_summary TEXT NOT NULL,
+  validation_evidence_url TEXT,
+  created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+CREATE TABLE IF NOT EXISTS contribution_module_link (
+  contribution_id INTEGER NOT NULL REFERENCES contribution_record(contribution_id) ON DELETE CASCADE,
+  module_key TEXT NOT NULL REFERENCES module_registry(module_key) ON DELETE CASCADE,
+  PRIMARY KEY(contribution_id, module_key)
+);
+CREATE TABLE IF NOT EXISTS module_release (
+  module_release_id INTEGER PRIMARY KEY,
+  module_key TEXT NOT NULL REFERENCES module_registry(module_key) ON DELETE CASCADE,
+  version TEXT NOT NULL,
+  release_status TEXT NOT NULL,
+  merge_commit_sha TEXT,
+  source_pr_url TEXT,
+  ci_run_url TEXT,
+  capability_summary TEXT NOT NULL,
+  merged_at TEXT,
+  published_at TEXT,
+  UNIQUE(module_key, version)
+);
+CREATE INDEX IF NOT EXISTS idx_contribution_login ON contribution_record(contributor_login);
+CREATE INDEX IF NOT EXISTS idx_contribution_status ON contribution_record(contribution_status);
+CREATE INDEX IF NOT EXISTS idx_module_release_version ON module_release(version);
+CREATE VIEW IF NOT EXISTS v_contribution_history AS
+SELECT c.contribution_id,c.contributor_login,c.pull_request_number,c.pull_request_url,
+       c.contribution_title,c.contribution_type,c.target_release,c.contribution_status,
+       c.attribution_status,c.merged_at,c.feature_summary,
+       GROUP_CONCAT(m.module_key, ', ') AS modules,c.validation_evidence_url
+FROM contribution_record c
+JOIN contribution_module_link l USING(contribution_id)
+JOIN module_registry m USING(module_key)
+GROUP BY c.contribution_id;
+CREATE VIEW IF NOT EXISTS v_module_release_status AS
+SELECT m.module_key,m.module_name,r.version,r.release_status,r.merge_commit_sha,
+       r.source_pr_url,r.ci_run_url,r.capability_summary,r.merged_at,r.published_at
+FROM module_registry m LEFT JOIN module_release r USING(module_key);
