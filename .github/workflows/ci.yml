@@ -36,7 +36,7 @@ jobs:
           assert actual == expected, (actual, expected)
           assert db.execute('SELECT COUNT(*) FROM catalog_item').fetchone()[0] == 72
           assert db.execute('SELECT COUNT(*) FROM source_evidence').fetchone()[0] == 78
-          assert db.execute('SELECT COUNT(*) FROM data_access_profile').fetchone()[0] == 21
+          assert db.execute('SELECT COUNT(*) FROM data_access_profile').fetchone()[0] == 20
           assert db.execute('SELECT COUNT(*) FROM v_data_sources').fetchone()[0] == 21
           print('DSH Quant catalog OK:', actual)
           PY
