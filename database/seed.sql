@@ -311,4 +311,51 @@ INSERT INTO data_access_profile(item_id,authentication_status,pricing_status,quo
 -- Import timestamp is not an entitlement review; keep reviewed_at NULL until terms are independently checked.
 UPDATE data_access_profile SET reviewed_at = NULL;
 UPDATE data_access_profile SET authentication_status = 'PUBLIC_ENDPOINT_NO_KEY' WHERE item_id IN ('tencent','yahoo');
+-- Module registry: five internal pipeline modules and five plugin slots.
+INSERT INTO module_registry(module_key,module_name,source_package,responsibility,display_order,active) VALUES
+('PDAT','Data Module','dsh-data','Market data, source discovery, provider adapters, ingestion and data quality.',1,1),
+('PAAT','Alpha Module','dsh-alpha','Indicators, factors, signal research and alpha evaluation.',2,1),
+('PCPT','Model & Portfolio Module','dsh-ml','Backtesting, ML/DL/RL models, portfolio research and simulation.',3,1),
+('PRT','Risk Module','dsh-risk','VaR, drawdown, exposure, derivatives and portfolio risk controls.',4,1),
+('PET','Execution Module','dsh-execution','Execution simulation, order lifecycle, market making and trading reports.',5,1);
+INSERT INTO plugin_slot_registry(slot_key,slot_name,responsibility,display_order) VALUES
+('data','Data Slot','Market data, sources, quality and ingestion.',1),
+('alpha','Alpha Slot','Factors, signals and alpha evaluation.',2),
+('combo','Combination Slot','Cross-module model and portfolio composition.',3),
+('risk','Risk Slot','Risk analytics, limits and controls.',4),
+('execution','Execution Slot','Order execution, market making and simulation.',5);
+INSERT INTO module_plugin_slot(module_key,slot_key,mapping_note) VALUES
+('PDAT','data','Native data module'),
+('PAAT','alpha','Native alpha module'),
+('PCPT','combo','Model and portfolio work composes multiple slots'),
+('PRT','risk','Native risk module'),
+('PET','execution','Native execution module');
+-- Historical contributor ledger: only public GitHub handles and public PR evidence are stored.
+INSERT INTO contribution_record(contribution_id,contributor_login,pull_request_number,pull_request_url,contribution_title,contribution_type,upstream_head_sha,merge_commit_sha,target_release,contribution_status,attribution_status,merged_at,feature_summary,validation_evidence_url) VALUES
+(1,'mario4tier',174,'https://github.com/pengpengyi92/dsh-quant/pull/174','fix: quant_atr one-bar lag; test the indicators against a live reference','INDICATOR_CORRECTION_AND_REFERENCE_TESTS','508e2b4f9e32c55d005474f9bd893f38619801db','414b6e7af79b8260640398ac3d297922b51f9b77','0.93.0','MERGED','PRESERVED','2026-12-25T14:58:16Z','Corrected ATR one-bar alignment and OBV empty-series behavior; added TA-Lib comparisons over seeded and edge-case series.','https://github.com/pengpengyi92/dsh-quant/actions'),
+(2,'noahkhomer18',168,'https://github.com/pengpengyi92/dsh-quant/pull/168','fix(data): reject missing numeric fields in parseKlines, and correct the tool/test counts in the docs','DATA_VALIDATION_AND_DOCUMENTATION','aca2992864bc0fe243e8e42ffc65ca3077e396b9','0afe0c1cea09f1e4c7135066a90c130cf0edc4e9','0.93.0','MERGED','PRESERVED','2026-11-20T02:20:53Z','Rejects absent or blank market-data numeric fields rather than fabricating zero; reconciles public tool/test documentation counts.','https://github.com/pengpengyi92/dsh-quant/pull/168'),
+(3,'Citrus086',170,'https://github.com/pengpengyi92/dsh-quant/pull/170','fix(backtest): realize closed-trade proceeds before returning to cash (#166)','BACKTEST_ACCOUNTING_AND_REGRESSION_TESTS','29992e0c334a3fbac4cd7880f942a4c0b7e86dff','f7fd774e02e4e65cf61d487d6c05a9aeeb80c618','0.93.0','MERGED','PRESERVED','2026-12-25T14:58:16Z','Corrects realized cash accounting across backtest exit branches and adds hand-computed regression cases for closed and open positions.','https://github.com/pengpengyi92/dsh-quant/pull/170'),
+(4,'Yuren0312',144,'https://github.com/pengpengyi92/dsh-quant/pull/144','test(market): cover market.ts network layer with mocked fetch (#106)','PROVIDER_NETWORK_TEST_COVERAGE','744d99c9c6e9c0c69b263cbabc0f36ad7901a470','f9f761a5c3e9f01515343bc49ddfc7435d7eef5c','0.93.0','MERGED','PRESERVED','2026-10-25T18:06:58Z','Adds deterministic mocked-fetch coverage for Binance, OKX, Bybit, Sina, Tencent and Yahoo market provider network paths.','https://github.com/pengpengyi92/dsh-quant/pull/144'),
+(5,'hufeide',136,'https://github.com/pengpengyi92/dsh-quant/pull/136','适配了0.20最新版本的dsh（20261015）','HOST_COMPATIBILITY','633ba45fa96063d0cc746c6618b28dfadba59908','c63ea5edce58a9a2e580d0ee374713f2bc2a084d','0.93.0','MERGED','PRESERVED','2026-10-18T03:52:59Z','Contributes DSH host-version compatibility work integrated through the reviewed cross-version compatibility path.','https://github.com/pengpengyi92/dsh-quant/pull/136');
+INSERT INTO contribution_module_link(contribution_id,module_key) VALUES
+(1,'PAAT'),
+(2,'PDAT'),
+(3,'PCPT'),
+(4,'PDAT'),
+(5,'PDAT'),
+(5,'PAAT'),
+(5,'PCPT'),
+(5,'PRT'),
+(5,'PET');
+INSERT INTO module_release(module_release_id,module_key,version,release_status,merge_commit_sha,source_pr_url,ci_run_url,capability_summary,merged_at,published_at) VALUES
+(1,'PDAT','0.93.0','MERGED_NOT_TAGGED','8b1b10866c0b267dd57170d3a4ba6324faa12599','https://github.com/pengpengyi92/dsh-quant/pull/177','https://github.com/pengpengyi92/dsh-quant/actions/runs/51945974627','v0.93.0 adds the shared SQLite catalog, provenance records and CI validation; module-level capabilities remain independently versioned in subsequent updates.','2026-12-26T12:11:35Z',NULL),
+(2,'PAAT','0.93.0','MERGED_NOT_TAGGED','8b1b10866c0b267dd57170d3a4ba6324faa12599','https://github.com/pengpengyi92/dsh-quant/pull/177','https://github.com/pengpengyi92/dsh-quant/actions/runs/51945974627','v0.93.0 adds the shared SQLite catalog, provenance records and CI validation; module-level capabilities remain independently versioned in subsequent updates.','2026-12-26T12:11:35Z',NULL),
+(3,'PCPT','0.93.0','MERGED_NOT_TAGGED','8b1b10866c0b267dd57170d3a4ba6324faa12599','https://github.com/pengpengyi92/dsh-quant/pull/177','https://github.com/pengpengyi92/dsh-quant/actions/runs/51945974627','v0.93.0 adds the shared SQLite catalog, provenance records and CI validation; module-level capabilities remain independently versioned in subsequent updates.','2026-12-26T12:11:35Z',NULL),
+(4,'PRT','0.93.0','MERGED_NOT_TAGGED','8b1b10866c0b267dd57170d3a4ba6324faa12599','https://github.com/pengpengyi92/dsh-quant/pull/177','https://github.com/pengpengyi92/dsh-quant/actions/runs/51945974627','v0.93.0 adds the shared SQLite catalog, provenance records and CI validation; module-level capabilities remain independently versioned in subsequent updates.','2026-12-26T12:11:35Z',NULL),
+(5,'PET','0.93.0','MERGED_NOT_TAGGED','8b1b10866c0b267dd57170d3a4ba6324faa12599','https://github.com/pengpengyi92/dsh-quant/pull/177','https://github.com/pengpengyi92/dsh-quant/actions/runs/51945974627','v0.93.0 adds the shared SQLite catalog, provenance records and CI validation; module-level capabilities remain independently versioned in subsequent updates.','2026-12-26T12:11:35Z',NULL);
+-- TuShare is already catalogued as a public data SDK, FICC reference and guide channel.
+-- Explicitly assign the shared catalog entity to PDAT without claiming a native provider/runtime integration.
+INSERT INTO catalog_item_module_link(item_id,module_key,ownership_role,mapping_note)
+VALUES ('waditu-tushare','PDAT','DATA_SOURCE_AND_CHANNEL_REFERENCE',
+        'TuShare Pro SDK/data channel is managed under PDAT. Existing collection records retain LINK_ONLY / GUIDE_ONLY / metadata-reviewed status; token, points and endpoint entitlements apply. No authenticated runtime request or redistribution right is implied.');
 COMMIT;
