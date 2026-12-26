@@ -45,3 +45,16 @@ SELECT item_id,display_name,has_website,has_module,profile_status FROM v_catalog
 
 -- Show all minimum-complete records.
 SELECT item_id,display_name,profile_status FROM v_catalog_profile_completeness WHERE profile_status='MINIMUM_PROFILE_COMPLETE' ORDER BY display_name;
+
+
+-- PRT: public risk-repository candidates (discovery status, not integrated packages).
+SELECT * FROM v_module_catalog WHERE module_key='PRT' ORDER BY display_name;
+
+-- PAAT: public research papers and author metadata.
+SELECT * FROM v_module_research_papers WHERE module_key='PAAT' ORDER BY publication_year DESC,title;
+
+-- Search all PAAT paper, author-profile and research-platform URLs.
+SELECT display_name,link_type,label,url FROM v_module_catalog_links WHERE module_key='PAAT' ORDER BY display_name,link_type;
+
+-- Risk candidates without an identified permissive license.
+SELECT display_name,code_license,data_rights_status,notes FROM catalog_entry JOIN catalog_item USING(item_id) WHERE collection='risk-plugin-candidate' AND (code_license IS NULL OR code_license='NOASSERTION');

@@ -31,10 +31,10 @@ jobs:
           db.executescript(Path('database/schema.sql').read_text(encoding='utf-8'))
           db.executescript(Path('database/seed.sql').read_text(encoding='utf-8'))
           assert db.execute('PRAGMA integrity_check').fetchone()[0] == 'ok'
-          expected = {'data-source-discovery': 11, 'data-guide-channel': 17, 'builtin-market-provider': 6, 'data-plugin-directory': 4, 'ficc-reference': 45, 'visualization-reference': 12}
+          expected = {'data-source-discovery': 11, 'data-guide-channel': 17, 'builtin-market-provider': 6, 'data-plugin-directory': 4, 'ficc-reference': 45, 'visualization-reference': 12, 'risk-plugin-candidate': 5, 'research-paper': 2, 'alpha-research-tool': 1}
           actual = dict(db.execute('SELECT collection, COUNT(*) FROM catalog_entry GROUP BY collection'))
           assert actual == expected, (actual, expected)
-          assert db.execute('SELECT COUNT(*) FROM catalog_item').fetchone()[0] == 82
+          assert db.execute('SELECT COUNT(*) FROM catalog_item').fetchone()[0] == 90
           assert db.execute('SELECT COUNT(*) FROM source_evidence').fetchone()[0] == 95
           assert db.execute('SELECT COUNT(*) FROM data_access_profile').fetchone()[0] == 30
           assert db.execute('SELECT COUNT(*) FROM v_data_sources').fetchone()[0] == 38
@@ -48,14 +48,22 @@ jobs:
           assert db.execute('SELECT COUNT(*) FROM contribution_record').fetchone()[0] == 5
           assert db.execute('SELECT COUNT(*) FROM contribution_module_link').fetchone()[0] == 9
           assert db.execute('SELECT COUNT(*) FROM module_release').fetchone()[0] == 5
-          assert db.execute('SELECT COUNT(*) FROM catalog_item_module_link').fetchone()[0] == 1
+          assert db.execute('SELECT COUNT(*) FROM catalog_item_module_link').fetchone()[0] == 9
           assert db.execute("SELECT COUNT(*) FROM catalog_link WHERE item_id='waditu-tushare'").fetchone()[0] >= 4
           assert db.execute("SELECT COUNT(*) FROM v_module_catalog_links WHERE module_key='PDAT' AND item_id='waditu-tushare'").fetchone()[0] >= 4
           assert db.execute("SELECT COUNT(*) FROM catalog_link WHERE item_id='waditu-tushare' AND link_type='OFFICIAL_WEBSITE' AND url='https://tushare.pro'").fetchone()[0] == 1
           assert db.execute("SELECT profile_status FROM v_catalog_profile_completeness WHERE item_id='waditu-tushare'").fetchone()[0] == 'MINIMUM_PROFILE_COMPLETE'
           assert db.execute("SELECT COUNT(*) FROM v_module_catalog WHERE module_key='PDAT' AND item_id='waditu-tushare'").fetchone()[0] == 1
           assert db.execute('SELECT COUNT(*) FROM v_contribution_history').fetchone()[0] == 5
-          print('DSH Quant catalog and contribution ledger OK:', actual)
+          assert db.execute("SELECT COUNT(*) FROM catalog_entry WHERE collection='risk-plugin-candidate'").fetchone()[0] == 5
+          assert db.execute("SELECT COUNT(*) FROM catalog_entry WHERE collection='research-paper'").fetchone()[0] == 2
+          assert db.execute("SELECT COUNT(*) FROM catalog_entry WHERE collection='alpha-research-tool'").fetchone()[0] == 1
+          assert db.execute('SELECT COUNT(*) FROM research_publication').fetchone()[0] == 2
+          assert db.execute('SELECT COUNT(*) FROM publication_module_link').fetchone()[0] == 2
+          assert db.execute("SELECT COUNT(*) FROM v_module_research_papers WHERE module_key='PAAT'").fetchone()[0] == 2
+          assert db.execute("SELECT COUNT(*) FROM v_module_catalog WHERE module_key='PRT'").fetchone()[0] == 5
+          assert db.execute("SELECT COUNT(*) FROM v_module_catalog_links WHERE module_key='PAAT' AND item_id='trading-volume-alpha'").fetchone()[0] >= 3
+          print('DSH Quant catalog, risk candidates and research-paper registry OK:', actual)
           db.commit()
           db.close()
           PY
