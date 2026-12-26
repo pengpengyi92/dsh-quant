@@ -310,4 +310,5 @@ INSERT INTO data_access_profile(item_id,authentication_status,pricing_status,quo
 ('bitpont','UNKNOWN','UNVERIFIED','SOURCE_SPECIFIC','REVIEW_SOURCE_TERMS','NOT_GRANTED_BY_CODE_LICENSE','2026-12-26','Catalog metadata only; confirm current provider terms, entitlements, quotas and commercial/redistribution rights before use.');
 -- Import timestamp is not an entitlement review; keep reviewed_at NULL until terms are independently checked.
 UPDATE data_access_profile SET reviewed_at = NULL;
+UPDATE data_access_profile SET authentication_status = 'PUBLIC_ENDPOINT_NO_KEY' WHERE item_id IN ('tencent','yahoo');
 COMMIT;
