@@ -64,6 +64,22 @@ jobs:
           assert db.execute("SELECT COUNT(*) FROM v_module_catalog WHERE module_key='PRT'").fetchone()[0] == 5
           assert db.execute("SELECT COUNT(*) FROM v_module_catalog_links WHERE module_key='PAAT' AND item_id='trading-volume-alpha'").fetchone()[0] >= 3
           print('DSH Quant catalog, risk candidates and research-paper registry OK:', actual)
+      - name: Export and validate public IDE catalog JSON
+        run: |
+          python scripts/export-catalog.py --output /tmp/dsh-quant-catalog.json
+          python3 - <<'PY'
+          import json
+          from pathlib import Path
+          data = json.loads(Path('/tmp/dsh-quant-catalog.json').read_text(encoding='utf-8'))
+          assert len(data['modules']) == 5
+          assert data['summary']['resource_items'] == 90
+          assert data['summary']['catalog_entries'] == 103
+          assert data['summary']['contributions'] == 5
+          assert data['summary']['publications'] == 2
+          assert any(x['id'] == 'waditu-tushare' and any(m['module_key'] == 'PDAT' for m in x['modules']) for x in data['resources'])
+          assert any(x['id'] == 'trading-volume-alpha' and x['publication'] for x in data['resources'])
+          print('Public catalog JSON export OK:', data['summary'])
+          PY
           db.commit()
           db.close()
           PY
