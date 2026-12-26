@@ -31,13 +31,13 @@ jobs:
           db.executescript(Path('database/schema.sql').read_text(encoding='utf-8'))
           db.executescript(Path('database/seed.sql').read_text(encoding='utf-8'))
           assert db.execute('PRAGMA integrity_check').fetchone()[0] == 'ok'
-          expected = {'data-source-discovery': 11, 'builtin-market-provider': 6, 'data-plugin-directory': 4, 'ficc-reference': 45, 'visualization-reference': 12}
+          expected = {'data-source-discovery': 11, 'data-guide-channel': 17, 'builtin-market-provider': 6, 'data-plugin-directory': 4, 'ficc-reference': 45, 'visualization-reference': 12}
           actual = dict(db.execute('SELECT collection, COUNT(*) FROM catalog_entry GROUP BY collection'))
           assert actual == expected, (actual, expected)
-          assert db.execute('SELECT COUNT(*) FROM catalog_item').fetchone()[0] == 72
-          assert db.execute('SELECT COUNT(*) FROM source_evidence').fetchone()[0] == 78
-          assert db.execute('SELECT COUNT(*) FROM data_access_profile').fetchone()[0] == 20
-          assert db.execute('SELECT COUNT(*) FROM v_data_sources').fetchone()[0] == 21
+          assert db.execute('SELECT COUNT(*) FROM catalog_item').fetchone()[0] == 82
+          assert db.execute('SELECT COUNT(*) FROM source_evidence').fetchone()[0] == 95
+          assert db.execute('SELECT COUNT(*) FROM data_access_profile').fetchone()[0] == 30
+          assert db.execute('SELECT COUNT(*) FROM v_data_sources').fetchone()[0] == 38
           print('DSH Quant catalog OK:', actual)
           PY
       - name: Typecheck market tests without DOM globals
