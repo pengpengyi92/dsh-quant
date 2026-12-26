@@ -29,18 +29,19 @@ The original source snapshots retain their observation dates and limitations. Ne
 
 ## Build a local SQLite database
 
-Requires the SQLite CLI (SQLite 3.35+):
+Requires the SQLite CLI (SQLite 3.35+). The scripts rebuild the ignored local file from the reviewed SQL source:
 
 ```sh
-sqlite3 database/dsh_quant_catalog.sqlite < database/schema.sql
-sqlite3 database/dsh_quant_catalog.sqlite < database/seed.sql
+sh database/build.sh
 ```
 
 On Windows PowerShell:
 
 ```powershell
-Get-Content database/schema.sql, database/seed.sql | sqlite3 database/dsh_quant_catalog.sqlite
+.\\database\\build.ps1
 ```
+
+The build runs `PRAGMA integrity_check` and prints row counts by collection. The generated database is ignored by Git; commit schema/seed changes, not local database files.
 
 ## Query examples
 
