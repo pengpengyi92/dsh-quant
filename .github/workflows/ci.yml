@@ -38,6 +38,11 @@ jobs:
           assert db.execute('SELECT COUNT(*) FROM source_evidence').fetchone()[0] == 95
           assert db.execute('SELECT COUNT(*) FROM data_access_profile').fetchone()[0] == 30
           assert db.execute('SELECT COUNT(*) FROM v_data_sources').fetchone()[0] == 38
+          assert db.execute("SELECT COUNT(*) FROM catalog_item WHERE item_id = ''").fetchone()[0] == 0
+          for line in Path('database/queries.sql').read_text(encoding='utf-8').splitlines():
+              statement = line.strip()
+              if statement and not statement.startswith(('--', '.')):
+                  db.execute(statement).fetchall()
           print('DSH Quant catalog OK:', actual)
           PY
       - name: Typecheck market tests without DOM globals
