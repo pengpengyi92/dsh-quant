@@ -47,6 +47,14 @@ Everything else is optional at submission time: source repository (if different 
 
 Incomplete discoveries can remain as drafts. v_catalog_profile_completeness flags whether the minimum three fields are present; maintainers can use it to identify records needing follow-up. This is intentionally a review convention, not a schema constraint that blocks early leads.
 
+## PRT risk-repository discovery and PAAT research-paper registry
+
+The PRT module now has a discovery list of public risk-related repositories. These are **candidates only**, not approved or integrated plugins. Each is recorded with repository URL, observed language/license/activity metadata, scope notes and a review status. A missing license means no code reuse until permission is clarified.
+
+The PAAT module has a structured `research_publication` registry for public paper metadata and a many-to-many module mapping. The initial records include **Trading Volume Alpha** (SSRN 4802345; earlier NBER Working Paper 33037) and **Explaining Realized Returns: Roll's R² 40 Years Later** (SSRN 7544058). Paper records store authors, year, working-paper/journal status, abstract summary and links; the database does not rehost full text. Chalpha is separately catalogued as a research platform, not as a paper.
+
+See `v_module_research_papers` for PAAT paper lookup and `v_module_catalog_links` for repository, official website and documentation links.
+
 ## Initial inventory
 
 Seed snapshot: 2026-12-26. It imports existing repository snapshots and directory entries:
