@@ -358,4 +358,29 @@ INSERT INTO module_release(module_release_id,module_key,version,release_status,m
 INSERT INTO catalog_item_module_link(item_id,module_key,ownership_role,mapping_note)
 VALUES ('waditu-tushare','PDAT','DATA_SOURCE_AND_CHANNEL_REFERENCE',
         'TuShare Pro SDK/data channel is managed under PDAT. Existing collection records retain LINK_ONLY / GUIDE_ONLY / metadata-reviewed status; token, points and endpoint entitlements apply. No authenticated runtime request or redistribution right is implied.');
+
+-- General link inventory: canonical item URL and per-entry source documentation.
+INSERT INTO catalog_link(item_id,entry_id,link_type,label,url,is_primary,verification_status,observed_at,notes)
+SELECT item_id,NULL,
+       CASE WHEN item_type IN ('native-provider','data-guide-channel') THEN 'OFFICIAL_WEBSITE_OR_ENDPOINT'
+            WHEN item_type='third-party-data-plugin' THEN 'REPOSITORY'
+            ELSE 'CANONICAL_SOURCE' END,
+       display_name,canonical_url,1,'CATALOGUED',NULL,
+       'Imported from catalog_item.canonical_url; verify current ownership and access terms before use.'
+FROM catalog_item WHERE canonical_url IS NOT NULL;
+INSERT INTO catalog_link(item_id,entry_id,link_type,label,url,is_primary,verification_status,observed_at,notes)
+SELECT item_id,entry_id,'SOURCE_DOCUMENTATION',collection || ' source reference',
+       source_url,0,'RECORDED',observed_at,
+       'Imported from catalog_entry.source_url; this is provenance, not necessarily an official product website.'
+FROM catalog_entry WHERE source_url IS NOT NULL
+ON CONFLICT(item_id,link_type,url) DO NOTHING;
+
+-- TuShare Pro: separate official website, GitHub SDK, and official API documentation.
+INSERT INTO catalog_link(item_id,entry_id,link_type,label,url,is_primary,verification_status,observed_at,notes)
+VALUES
+('waditu-tushare',NULL,'OFFICIAL_WEBSITE','TuShare Pro website','https://tushare.pro',1,'CATALOGUED','2026-12-26','Official product/service entry point; token, points and endpoint permissions apply.'),
+('waditu-tushare',NULL,'API_DOCUMENTATION','TuShare Pro API documentation','https://tushare.pro/document/1?doc_id=27',0,'CATALOGUED','2026-12-26','Official API documentation link; confirm endpoint-specific access requirements.'),
+('waditu-tushare',NULL,'API_DOCUMENTATION','TuShare Pro futures/market documentation','https://tushare.pro/document/2?doc_id=135',0,'CATALOGUED','2026-12-26','Official documentation reference previously recorded in the FICC catalog; no authenticated API call is claimed.')
+ON CONFLICT(item_id,link_type,url) DO NOTHING;
+
 COMMIT;
