@@ -7,6 +7,25 @@ All notable changes to this project are documented here. The format follows
 ## [Unreleased]
 
 ### Added
+- Extend the SQLite resource catalog with a typed `catalog_link` registry and module-scoped URL views. Official websites, public GitHub landing pages, API documentation, package pages and source evidence are individually searchable; incomplete discoveries remain allowed, with name, landing page and owning module as the minimum accepted profile.
+- Add the five-module contribution/version ledger for PDAT, PAAT, PCPT, PRT and PET, preserving contributor attribution and linking public PR/commit/CI evidence.
+- Add explicit TuShare Pro → PDAT ownership and separate official website, SDK repository and API documentation links.
+- Add five public PRT risk-repository discovery candidates (wraquant, QuantRiskLab, QuantDesk, Risk Management Dashboard and Monte Carlo Risk Engine). These are catalogued for review only; no third-party code was imported or runtime integration claimed. QuantRiskLab remains license-unverified.
+- Add the PAAT public research-paper registry for *Trading Volume Alpha* (2026 SSRN version; earlier NBER Working Paper 33037) and *Explaining Realized Returns: Roll's R² 40 Years Later* (2026 SSRN record). Add Chalpha as a separate research-platform reference, not a paper. Only bibliographic metadata and links are stored; paper full texts are not rehosted.
+- Add SQL views and query examples for module resources, websites/documentation, contributor history, module release status, PRT candidates and PAAT papers.
+
+### Community
+- Publish database-backed contribution tracking across PDAT / PAAT / PCPT / PRT / PET in [Issue #179](https://github.com/pengpengyi92/dsh-quant/issues/179), linked from the plugin intake discussion in [Issue #27](https://github.com/pengpengyi92/dsh-quant/issues/27).
+- Invite maintainers and contributors to submit updates with a resource name, landing page and owning module; additional metadata remains optional and can be completed during review.
+- Preserve the original contributor attribution and PR history; next maintenance cycle should review open PRs and merge only those that pass technical, licensing and CI checks.
+
+### Validation
+- PR #180 (searchable website/documentation links and flexible minimum profile) merged; CI passed in [run 51948640502](https://github.com/pengpengyi92/dsh-quant/actions/runs/51948640502).
+- PR #181 (PRT risk discovery and PAAT paper registry) merged; CI passed in [run 51949624126](https://github.com/pengpengyi92/dsh-quant/actions/runs/51949624126).
+- This is a catalog/community/documentation expansion; it does not assert a new native provider integration or a new npm publication.
+
+
+### Added
 - Add a repository-local SQLite catalog bootstrap (`database/schema.sql` + `database/seed.sql`) for existing data-source candidates, the 17-channel `quant_data_guide`, native market providers, data plugins, FICC resources and visualization references. Preserve per-entry provenance and distinguish listings from runtime verification. Explicitly exclude PQuant/private research data and credentials/raw vendor data.
 - Add catalog query cookbook and database governance/build documentation. No runtime dependency or public quant tool is added.
 

@@ -1,3 +1,20 @@
+## 2026-12-26 — Public Research & Resource Registry Expansion
+
+**DSH Quant 数据库与开源研究生态更新**
+
+- **Database-first contribution tracking**：PDAT / PAAT / PCPT / PRT / PET 五个模块统一进入 SQLite 管理。记录资源归属、贡献者、PR、Commit、验证证据与版本状态。
+- **Website & Documentation Registry**：每个资源可以登记多个网站、GitHub Repository、API Docs、Package 和来源链接。最低收录信息为 Name、Website/Landing Page、Owning Module；其他字段均可选，不完整发现可先作为 Draft。
+- **PDAT**：明确登记 TuShare Pro，分别记录官方网站、GitHub SDK 和 API 文档；保留 Token、积分、接口权限及数据授权边界。
+- **PRT**：新增五个公开风险工具仓库候选：wraquant、QuantRiskLab、QuantDesk、Risk Management Dashboard、Monte Carlo Risk Engine。均为 discovery-only，尚未集成；未确认许可证的项目不复用代码。
+- **PAAT**：建立公开论文目录，收录 *Trading Volume Alpha*、*Explaining Realized Returns: Roll's R² 40 Years Later*；另将 Chalpha 作为研究平台单独登记。只保存论文元数据与公开链接，不托管全文。
+- **Community**：发布 [Issue #179](https://github.com/pengpengyi92/dsh-quant/issues/179)，向社区说明新的数据库贡献流程；历史贡献者署名和原始 PR 记录继续保留。
+
+**已合并**：[PR #180](https://github.com/pengpengyi92/dsh-quant/pull/180) · [PR #181](https://github.com/pengpengyi92/dsh-quant/pull/181)
+
+**CI**：[Website registry checks](https://github.com/pengpengyi92/dsh-quant/actions/runs/51948640502) · [Risk & paper registry checks](https://github.com/pengpengyi92/dsh-quant/actions/runs/51949624126)
+
+**下一次更新**：集中 review 新增/待审 PR，逐项检查代码质量、许可证、模块归属、数值验证和 CI；只合并达到标准的贡献，不自动合并。
+
 # News
 
 ## 0.92.1 - 2026-12-25
