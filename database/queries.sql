@@ -38,3 +38,10 @@ SELECT module_key,display_name,link_type,label,url FROM v_module_catalog_links W
 
 -- Search by URL or domain fragment.
 SELECT display_name,link_type,label,url FROM v_catalog_links WHERE lower(url) LIKE '%tushare.pro%' ORDER BY link_type,label;
+
+
+-- Identify catalog records that still need one of the three minimum intake fields.
+SELECT item_id,display_name,has_website,has_module,profile_status FROM v_catalog_profile_completeness WHERE profile_status='INCOMPLETE_DRAFT' ORDER BY display_name;
+
+-- Show all minimum-complete records.
+SELECT item_id,display_name,profile_status FROM v_catalog_profile_completeness WHERE profile_status='MINIMUM_PROFILE_COMPLETE' ORDER BY display_name;
