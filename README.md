@@ -211,7 +211,7 @@ After `npm install -g .`, the commands shorten to `dsh-quant repo`,
 
 ## DSH Quant Catalog Database
 
-A repository-local SQLite catalog inventories native market providers, public data-source/SDK/MCP candidates, FICC references and visualization tools. It is separate from any private research database. See [database/README.md](database/README.md) for schema, seed, provenance and build instructions.
+A repository-local SQLite catalog inventories the 17 built-in data-guide channels, native market providers, public data-source/SDK/MCP candidates, FICC references and visualization tools. It is separate from any private research database. See [database/README.md](database/README.md) for schema, seed, provenance and build instructions.
 
 ## Tools
 
