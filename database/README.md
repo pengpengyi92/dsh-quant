@@ -42,7 +42,7 @@ On Windows PowerShell:
 .\\database\\build.ps1
 ```
 
-The build runs `PRAGMA integrity_check` and prints row counts by collection. The generated database is ignored by Git; commit schema/seed changes, not local database files.
+The build runs `PRAGMA integrity_check` and prints row counts by collection. CI also builds and uploads `dsh-quant-catalog-sqlite` as a downloadable workflow artifact on successful runs (90-day retention). The generated database is ignored by Git; commit schema/seed changes, not local database files.
 
 ## Query examples
 
