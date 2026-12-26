@@ -22,10 +22,58 @@ jobs:
         run: |
           npx tsc --noEmit --target ES2022 --module NodeNext --moduleResolution NodeNext --strict --skipLibCheck --allowImportingTsExtensions demos/data-visualization.ts tests/data-visualization.spec.ts
           python3 -m unittest discover -s tests -p test_visualization_catalog.py -v
+      - name: DSH Quant SQLite catalog schema, seed and integrity
+        run: |
+          python3 - <<'PY'
+          import sqlite3
+          from pathlib import Path
+          db = sqlite3.connect('database/dsh_quant_catalog.sqlite')
+          db.executescript(Path('database/schema.sql').read_text(encoding='utf-8'))
+          db.executescript(Path('database/seed.sql').read_text(encoding='utf-8'))
+          assert db.execute('PRAGMA integrity_check').fetchone()[0] == 'ok'
+          expected = {'data-source-discovery': 11, 'data-guide-channel': 17, 'builtin-market-provider': 6, 'data-plugin-directory': 4, 'ficc-reference': 45, 'visualization-reference': 12}
+          actual = dict(db.execute('SELECT collection, COUNT(*) FROM catalog_entry GROUP BY collection'))
+          assert actual == expected, (actual, expected)
+          assert db.execute('SELECT COUNT(*) FROM catalog_item').fetchone()[0] == 82
+          assert db.execute('SELECT COUNT(*) FROM source_evidence').fetchone()[0] == 95
+          assert db.execute('SELECT COUNT(*) FROM data_access_profile').fetchone()[0] == 30
+          assert db.execute('SELECT COUNT(*) FROM v_data_sources').fetchone()[0] == 38
+          assert db.execute("SELECT COUNT(*) FROM catalog_item WHERE item_id = ''").fetchone()[0] == 0
+          for line in Path('database/queries.sql').read_text(encoding='utf-8').splitlines():
+              statement = line.strip()
+              if statement and not statement.startswith(('--', '.')):
+                  db.execute(statement).fetchall()
+          print('DSH Quant catalog OK:', actual)
+          db.commit()
+          db.close()
+          PY
+      - name: Upload generated SQLite catalog artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: dsh-quant-catalog-sqlite
+          path: database/dsh_quant_catalog.sqlite
+          if-no-files-found: error
+          retention-days: 90
       - name: Typecheck market tests without DOM globals
         run: npm run typecheck:market-tests
-      - name: Benchmark smoke
-        run: npm run bench
+      - name: Benchmark smoke and repeatability
+        run: |
+          node --version
+          npm run bench | tee /tmp/bench-first.log
+          npm run bench | tee /tmp/bench-second.log
+          python3 - <<'PY'
+          from pathlib import Path
+          def summary(path):
+              lines = Path(path).read_text(encoding='utf-8').splitlines()
+              fixture = next(line.split(':', 1)[1].strip() for line in lines if line.startswith('fixtures sha256:'))
+              cases = [line.rsplit(' ', 2)[0].strip() for line in lines if line.rstrip().endswith('ms/call')]
+              return fixture, cases
+          first = summary('/tmp/bench-first.log')
+          second = summary('/tmp/bench-second.log')
+          assert first[0] == second[0], (first[0], second[0])
+          assert first[1] == second[1] and len(first[1]) == 8, (first[1], second[1])
+          print('Benchmark repeatability OK:', first[0], first[1])
+          PY
       - name: Coverage gate
         run: |
           npm run test:cov 2>&1 | tee /tmp/cov.txt

@@ -6,6 +6,14 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Added
+- Add a repository-local SQLite catalog bootstrap (`database/schema.sql` + `database/seed.sql`) for existing data-source candidates, the 17-channel `quant_data_guide`, native market providers, data plugins, FICC resources and visualization references. Preserve per-entry provenance and distinguish listings from runtime verification. Explicitly exclude PQuant/private research data and credentials/raw vendor data.
+- Add catalog query cookbook and database governance/build documentation. No runtime dependency or public quant tool is added.
+
+### Changed
+- Confirm the current deterministic benchmark already covers eight cases (five indicator paths plus backtest, factor and drawdown); update stale #107 task after CI evidence review.
+- Track v0.93.0 release automation as blocked pending authorized npm publishing configuration; do not claim npm publication from a GitHub tag alone.
+
 ## [0.92.1] - 2026-12-25
 
 ### Changed

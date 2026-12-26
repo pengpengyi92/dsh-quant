@@ -24,3 +24,8 @@ lib/
 /.issue-149-host/
 /.data-local/
 /release/0.92.0/maintenance-20261114/linux-candidate/
+
+# Local generated DSH Quant catalog database
+database/*.sqlite
+database/*.sqlite-shm
+database/*.sqlite-wal

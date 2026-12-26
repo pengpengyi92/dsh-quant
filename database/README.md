@@ -1,0 +1,65 @@
+# DSH Quant Catalog Database
+
+This database belongs exclusively to **dsh-quant**. It inventories the repository's public data-source candidates, in-repo data-channel guide, native market providers, third-party data plugins, FICC reference libraries and visualization references.
+
+It is **not** the PQuant Research Database. No PQuant employer/fund/strategy/factor/job records, private research, customer data, credentials, API keys, raw market data or proprietary PDAT implementation belong here.
+
+## Design
+
+- SQLite is the query target; committed source of truth is `schema.sql` + `seed.sql`.
+- The generated `dsh_quant_catalog.sqlite` is a local build artifact and is intentionally not committed.
+- `catalog_item` deduplicates canonical repositories/providers; `catalog_entry` preserves each collection's distinct classification and review state.
+- `source_evidence` stores immutable evidence references; `data_access_profile` separates authentication, pricing, quota, permitted use and redistribution.
+- `metadata_json` preserves source-specific fields such as channel cost/access notes without flattening provenance.
+
+## Initial inventory
+
+Seed snapshot: 2026-12-26. It imports existing repository snapshots and directory entries:
+
+| Collection | Entries | Meaning |
+|---|---:|---|
+| `data-source-discovery` | 11 | Data/SDK/MCP/storage/ETL candidates from the 2026-11-14 review |
+| `data-guide-channel` | 17 | Channels documented by the built-in `quant_data_guide` knowledge base |
+| `builtin-market-provider` | 6 | Native provider identifiers in `src/dsh-data/market.ts` |
+| `data-plugin-directory` | 4 | Third-party connectors listed in `plugin/data/README.md` |
+| `ficc-reference` | 45 | FICC code/research resources; not all are data providers |
+| `visualization-reference` | 12 | Charting/reporting references; not data feeds |
+| **Total entries** | **95** | **82** distinct catalog items after repository/provider deduplication |
+
+The original source snapshots retain their observation dates and limitations. Data-guide cost/access notes are copied as repository documentation, not current price quotes. Native-provider records confirm code paths, not live endpoint availability. Directory listing is not runtime verification. A code license does not grant rights to use or redistribute underlying data.
+
+## Build a local SQLite database
+
+Requires the SQLite CLI (SQLite 3.35+):
+
+```sh
+sh database/build.sh
+```
+
+On Windows PowerShell:
+
+```powershell
+.\\database\\build.ps1
+```
+
+The build runs `PRAGMA integrity_check` and prints row counts by collection. CI also builds and uploads `dsh-quant-catalog-sqlite` as a downloadable workflow artifact on successful runs (90-day retention). The generated database is ignored by Git; commit schema/seed changes, not local database files.
+
+## Query examples
+
+See [queries.sql](queries.sql). Useful starting points:
+
+```sql
+SELECT * FROM v_data_sources ORDER BY collection, display_name;
+SELECT * FROM v_unverified_integrations ORDER BY collection, display_name;
+SELECT collection, COUNT(*) FROM catalog_entry GROUP BY collection ORDER BY collection;
+SELECT code_license, COUNT(*) FROM catalog_entry GROUP BY code_license ORDER BY COUNT(*) DESC;
+```
+
+## Governance rules
+
+1. Keep code license, data-use terms, API authentication, price/quota and redistribution rights separate.
+2. Keep `LISTED_ONLY`, `LINK_ONLY`, `GUIDE_ONLY`, `NOT_RUN`, `REFERENCE_ONLY`, `BUILT_IN`, optional demos and runtime-verified states distinct.
+3. Store primary-source URLs, pinned commit/blob evidence and observation dates when available; do not invent observation dates for undated guide entries.
+4. Unknown rights are not permission. Never store keys, private endpoints, account identifiers or downloaded vendor data.
+5. Update source snapshots first, then regenerate `seed.sql`; do not silently overwrite historical evidence.
+6. This is the public DSH Quant ecosystem catalog only. Keep PQuant's private SQL registry separate.
