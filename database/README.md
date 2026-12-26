@@ -55,6 +55,12 @@ The PAAT module has a structured `research_publication` registry for public pape
 
 See `v_module_research_papers` for PAAT paper lookup and `v_module_catalog_links` for repository, official website and documentation links.
 
+## PRT risk-repository discovery and PAAT research-paper registry
+
+The PRT module includes five public risk-related repository candidates: `pr1m8/wraquant`, `kathachn/QuantRiskLab`, `pcsadz4/quantdesk`, `LilianBertrand/Risk_Management_Dashboard` and `mattjackson7/monte-carlo-risk-engine`. They are discovery records, not approved/integrated plugins. Four have an identified MIT license; QuantRiskLab has no LICENSE file in the inspected repository and is marked `NOASSERTION` — do not reuse its code until permission is clarified. The wraquant README describes a broad Python quant/MCP stack, while the other candidates focus on portfolio risk, VaR/ES, stress testing and backtesting. All require independent API, dependency, numerical and test review before integration.
+
+The PAAT research registry includes `Trading Volume Alpha` (2026 SSRN version 4802345; earlier NBER Working Paper 33037, October 2024) and `Explaining Realized Returns: Roll's R² 40 Years Later` (2026 SSRN 7544058), both listed on Chao Zhang's HKUST(GZ) faculty page. It also lists Chalpha (`https://chalpha.ac.cn/`) as a separate research platform for historical price-pattern exploration using CNN/representation learning — it is **not** the Trading Volume Alpha paper. Paper metadata and public links are stored; full texts are not rehosted.
+
 ## Initial inventory
 
 Seed snapshot: 2026-12-26. It imports existing repository snapshots and directory entries:
@@ -67,7 +73,10 @@ Seed snapshot: 2026-12-26. It imports existing repository snapshots and director
 | `data-plugin-directory` | 4 | Third-party connectors listed in `plugin/data/README.md` |
 | `ficc-reference` | 45 | FICC code/research resources; not all are data providers |
 | `visualization-reference` | 12 | Charting/reporting references; not data feeds |
-| **Total entries** | **95** | **82** distinct catalog items after repository/provider deduplication |
+| `risk-plugin-candidate` | 5 | Public PRT repository candidates; discovery only |
+| `research-paper` | 2 | Public PAAT working-paper records |
+| `alpha-research-tool` | 1 | Chalpha research platform reference |
+| **Total entries** | **103** | **90** distinct catalog items after repository/provider deduplication |
 
 The initial contribution ledger includes five external contributor PRs (Mario4tier, Noahkhomer18, Citrus086, Yuren0312 and hufeide), with original PR/commit attribution preserved. New contributions should arrive through PRs/issues and be entered only after review; do not edit historical attribution silently.
 
