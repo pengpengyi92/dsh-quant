@@ -7,7 +7,7 @@ All notable changes to this project are documented here. The format follows
 ## [Unreleased]
 
 ### Added
-- Add a repository-local SQLite catalog bootstrap (`database/schema.sql` + `database/seed.sql`) for existing data-source candidates, native market providers, data plugins, FICC resources and visualization references. Preserve per-entry provenance and distinguish listings from runtime verification. Explicitly exclude PQuant/private research data and credentials/raw vendor data.
+- Add a repository-local SQLite catalog bootstrap (`database/schema.sql` + `database/seed.sql`) for existing data-source candidates, the 17-channel `quant_data_guide`, native market providers, data plugins, FICC resources and visualization references. Preserve per-entry provenance and distinguish listings from runtime verification. Explicitly exclude PQuant/private research data and credentials/raw vendor data.
 - Add catalog query cookbook and database governance/build documentation. No runtime dependency or public quant tool is added.
 
 ### Changed
