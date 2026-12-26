@@ -9,7 +9,7 @@
 - [x] Run SQLite schema/seed/integrity checks on the release branch; verify all six collection totals, 82 unique catalog IDs, 95 evidence rows and 30 access profiles.
 - [x] Execute every SQL cookbook query in CI; reject empty catalog IDs.
 - [x] Run `npm ci`, `npm test`, `npm run bench`, coverage, package consumer tests and all five host compatibility jobs on the release branch (CI run [51945291624](https://github.com/pengpengyi92/dsh-quant/actions/runs/51945291624)).
-- [ ] Resolve npm publishing configuration with an explicitly authorized npm Trusted Publisher or maintainer-managed credential; GitHub Actions currently fails at `npm publish` after build/tests pass. Repository file changes cannot create or inspect the required secret/trusted-publisher settings.
+- [ ] Investigate npm publication E404: the publisher job completes build/tests but registry returns `404 Not Found` (package not found or insufficient permission). Verify package ownership/publish permission and publisher configuration; the log also reports npm removed the `bin[dsh-quant]` entry during package correction. Repository file changes cannot grant npm account permissions or configure account-side Trusted Publishing.
 - [ ] After all gates pass, prepare v0.93.0 release notes and exact GitHub/npm artifact verification. Do not create or move tags before publisher setup and approval.
 
 ## Existing follow-up queue
