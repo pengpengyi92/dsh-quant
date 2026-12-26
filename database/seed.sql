@@ -308,4 +308,6 @@ INSERT INTO data_access_profile(item_id,authentication_status,pricing_status,quo
 ('cfets','UNKNOWN','UNVERIFIED','SOURCE_SPECIFIC','REVIEW_SOURCE_TERMS','NOT_GRANTED_BY_CODE_LICENSE','2026-12-26','Catalog metadata only; confirm current provider terms, entitlements, quotas and commercial/redistribution rights before use.'),
 ('siftingio','API_KEY_REQUIRED','FREE_TIER_AND_PAID_TERMS_REQUIRE_REVIEW','DOCUMENTED_QUOTA_REQUIRES_CURRENT_CHECK','REVIEW_SOURCE_TERMS','NOT_GRANTED_BY_CODE_LICENSE','2026-12-26','Catalog metadata only; confirm current provider terms, entitlements, quotas and commercial/redistribution rights before use.'),
 ('bitpont','UNKNOWN','UNVERIFIED','SOURCE_SPECIFIC','REVIEW_SOURCE_TERMS','NOT_GRANTED_BY_CODE_LICENSE','2026-12-26','Catalog metadata only; confirm current provider terms, entitlements, quotas and commercial/redistribution rights before use.');
+-- Import timestamp is not an entitlement review; keep reviewed_at NULL until terms are independently checked.
+UPDATE data_access_profile SET reviewed_at = NULL;
 COMMIT;
