@@ -12,6 +12,20 @@ It is **not** the PQuant Research Database. No PQuant employer/fund/strategy/fac
 - `source_evidence` stores immutable evidence references; `data_access_profile` separates authentication, pricing, quota, permitted use and redistribution.
 - `metadata_json` preserves source-specific fields such as channel cost/access notes without flattening provenance.
 
+## Module and contribution registry
+
+The catalog is shared by the five internal pipeline modules and their plugin slots:
+
+| Pipeline module | Source package | Plugin slot |
+|---|---|---|
+| PDAT | `dsh-data` | data |
+| PAAT | `dsh-alpha` | alpha |
+| PCPT | `dsh-ml` | combo |
+| PRT | `dsh-risk` | risk |
+| PET | `dsh-execution` | execution |
+
+`contribution_record` keeps public contributor attribution, PR URL/number, upstream head and merge commit SHAs, target release, feature summary and validation evidence. `contribution_module_link` allows one contribution to touch several modules (for example, host compatibility). `module_release` tracks module version, merge status, CI receipt and actual publication separately. Unknown module-specific version numbers remain unset rather than guessed.
+
 ## Initial inventory
 
 Seed snapshot: 2026-12-26. It imports existing repository snapshots and directory entries:
@@ -25,6 +39,8 @@ Seed snapshot: 2026-12-26. It imports existing repository snapshots and director
 | `ficc-reference` | 45 | FICC code/research resources; not all are data providers |
 | `visualization-reference` | 12 | Charting/reporting references; not data feeds |
 | **Total entries** | **95** | **82** distinct catalog items after repository/provider deduplication |
+
+The initial contribution ledger includes five external contributor PRs (Mario4tier, Noahkhomer18, Citrus086, Yuren0312 and hufeide), with original PR/commit attribution preserved. New contributions should arrive through PRs/issues and be entered only after review; do not edit historical attribution silently.
 
 The original source snapshots retain their observation dates and limitations. Data-guide cost/access notes are copied as repository documentation, not current price quotes. Native-provider records confirm code paths, not live endpoint availability. Directory listing is not runtime verification. A code license does not grant rights to use or redistribute underlying data.
 
