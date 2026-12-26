@@ -86,3 +86,20 @@ CREATE VIEW IF NOT EXISTS v_module_release_status AS
 SELECT m.module_key,m.module_name,r.version,r.release_status,r.merge_commit_sha,
        r.source_pr_url,r.ci_run_url,r.capability_summary,r.merged_at,r.published_at
 FROM module_registry m LEFT JOIN module_release r USING(module_key);
+
+-- Explicit ownership links from catalog resources to internal pipeline modules.
+-- A source can be referenced by more than one module; classification does not imply runtime integration.
+CREATE TABLE IF NOT EXISTS catalog_item_module_link (
+  item_id TEXT NOT NULL REFERENCES catalog_item(item_id) ON DELETE CASCADE,
+  module_key TEXT NOT NULL REFERENCES module_registry(module_key) ON DELETE CASCADE,
+  ownership_role TEXT NOT NULL,
+  mapping_note TEXT,
+  PRIMARY KEY(item_id, module_key)
+);
+CREATE INDEX IF NOT EXISTS idx_catalog_item_module_module ON catalog_item_module_link(module_key);
+CREATE VIEW IF NOT EXISTS v_module_catalog AS
+SELECT m.module_key,m.module_name,i.item_id,i.display_name,i.repo_full_name,i.canonical_url,
+       l.ownership_role,l.mapping_note
+FROM catalog_item_module_link l
+JOIN module_registry m USING(module_key)
+JOIN catalog_item i USING(item_id);
