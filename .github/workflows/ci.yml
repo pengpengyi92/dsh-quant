@@ -22,6 +22,24 @@ jobs:
         run: |
           npx tsc --noEmit --target ES2022 --module NodeNext --moduleResolution NodeNext --strict --skipLibCheck --allowImportingTsExtensions demos/data-visualization.ts tests/data-visualization.spec.ts
           python3 -m unittest discover -s tests -p test_visualization_catalog.py -v
+      - name: DSH Quant SQLite catalog schema, seed and integrity
+        run: |
+          python3 - <<'PY'
+          import sqlite3
+          from pathlib import Path
+          db = sqlite3.connect(':memory:')
+          db.executescript(Path('database/schema.sql').read_text(encoding='utf-8'))
+          db.executescript(Path('database/seed.sql').read_text(encoding='utf-8'))
+          assert db.execute('PRAGMA integrity_check').fetchone()[0] == 'ok'
+          expected = {'data-source-discovery': 11, 'builtin-market-provider': 6, 'data-plugin-directory': 4, 'ficc-reference': 45, 'visualization-reference': 12}
+          actual = dict(db.execute('SELECT collection, COUNT(*) FROM catalog_entry GROUP BY collection'))
+          assert actual == expected, (actual, expected)
+          assert db.execute('SELECT COUNT(*) FROM catalog_item').fetchone()[0] == 72
+          assert db.execute('SELECT COUNT(*) FROM source_evidence').fetchone()[0] == 78
+          assert db.execute('SELECT COUNT(*) FROM data_access_profile').fetchone()[0] == 21
+          assert db.execute('SELECT COUNT(*) FROM v_data_sources').fetchone()[0] == 21
+          print('DSH Quant catalog OK:', actual)
+          PY
       - name: Typecheck market tests without DOM globals
         run: npm run typecheck:market-tests
       - name: Benchmark smoke
