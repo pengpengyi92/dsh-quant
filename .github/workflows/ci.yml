@@ -27,7 +27,7 @@ jobs:
           python3 - <<'PY'
           import sqlite3
           from pathlib import Path
-          db = sqlite3.connect(':memory:')
+          db = sqlite3.connect('database/dsh_quant_catalog.sqlite')
           db.executescript(Path('database/schema.sql').read_text(encoding='utf-8'))
           db.executescript(Path('database/seed.sql').read_text(encoding='utf-8'))
           assert db.execute('PRAGMA integrity_check').fetchone()[0] == 'ok'
@@ -44,7 +44,16 @@ jobs:
               if statement and not statement.startswith(('--', '.')):
                   db.execute(statement).fetchall()
           print('DSH Quant catalog OK:', actual)
+          db.commit()
+          db.close()
           PY
+      - name: Upload generated SQLite catalog artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: dsh-quant-catalog-sqlite
+          path: database/dsh_quant_catalog.sqlite
+          if-no-files-found: error
+          retention-days: 90
       - name: Typecheck market tests without DOM globals
         run: npm run typecheck:market-tests
       - name: Benchmark smoke and repeatability
