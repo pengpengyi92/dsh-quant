@@ -9,9 +9,7 @@ SELECT i.display_name, COUNT(DISTINCT e.collection) AS collection_count, GROUP_C
 
 
 -- Five internal modules and their plugin slots.
-SELECT m.module_key,m.module_name,m.source_package,s.slot_key,s.slot_name
-FROM module_registry m JOIN module_plugin_slot ms USING(module_key)
-JOIN plugin_slot_registry s USING(slot_key) ORDER BY m.display_order;
+SELECT m.module_key,m.module_name,m.source_package,s.slot_key,s.slot_name FROM module_registry m JOIN module_plugin_slot ms USING(module_key) JOIN plugin_slot_registry s USING(slot_key) ORDER BY m.display_order;
 
 -- Contributor history and module attribution.
 SELECT * FROM v_contribution_history ORDER BY merged_at DESC;
