@@ -117,3 +117,17 @@ SELECT code_license, COUNT(*) FROM catalog_entry GROUP BY code_license ORDER BY 
 4. Unknown rights are not permission. Never store keys, private endpoints, account identifiers or downloaded vendor data.
 5. Update source snapshots first, then regenerate `seed.sql`; do not silently overwrite historical evidence.
 6. This is the public DSH Quant ecosystem catalog only. Keep PQuant's private SQL registry separate.
+
+## Public JSON snapshot for DSH Quant IDE
+
+The canonical SQLite schema and seed can be exported to `database/catalog.json` with:
+
+```sh
+python scripts/export-catalog.py --output database/catalog.json
+```
+
+The `Publish public catalog snapshot` GitHub Action regenerates this file after changes to the schema, seed or exporter. Consumers can fetch the public snapshot from:
+
+`https://raw.githubusercontent.com/pengpengyi92/dsh-quant/master/database/catalog.json`
+
+The snapshot includes resource/module ownership, typed links, source entries, access profiles, public paper metadata, contribution history, module release records, source commit and generation timestamp. It is public metadata only; it is not a remote SQL endpoint and does not grant underlying provider/data redistribution rights.
