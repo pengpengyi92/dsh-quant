@@ -24,6 +24,8 @@ The catalog is shared by the five internal pipeline modules and their plugin slo
 | PRT | `dsh-risk` | risk |
 | PET | `dsh-execution` | execution |
 
+`catalog_item_module_link` explicitly assigns catalog entities to PDAT/PAAT/PCPT/PRT/PET without implying runtime integration. TuShare Pro (`waditu/tushare`) is already present in three catalog collections (data-source discovery, FICC reference and data-guide channel); this link assigns it to **PDAT** while retaining `LINK_ONLY` / `GUIDE_ONLY` / metadata-reviewed states. It does not claim an authenticated request or commercial data rights.
+
 `contribution_record` keeps public contributor attribution, PR URL/number, upstream head and merge commit SHAs, target release, feature summary and validation evidence. `contribution_module_link` allows one contribution to touch several modules (for example, host compatibility). `module_release` tracks module version, merge status, CI receipt and actual publication separately. Unknown module-specific version numbers remain unset rather than guessed.
 
 ## Initial inventory
