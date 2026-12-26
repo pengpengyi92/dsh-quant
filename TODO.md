@@ -6,8 +6,9 @@
 - [x] Add a DSH Quant-only relational catalog bootstrap with normalized item/entry/evidence/access tables and SQL query cookbook.
 - [x] Seed existing 11 data-source discovery records, six native market providers, four listed data-plugin entries, 45 FICC references and 12 visualization references; preserve source-specific observation dates and validation boundaries.
 - [x] Keep PQuant Research data, private PDAT implementation, credentials, raw vendor data and customer information out of this repository/database.
-- [ ] Run SQLite schema/seed/query smoke checks on the release branch; verify collection totals and duplicate handling.
-- [ ] Run `npm ci`, `npm test`, `npm run bench`, package consumer tests and current CI on the release branch.
+- [x] Run SQLite schema/seed/integrity checks on the release branch; verify all six collection totals, 82 unique catalog IDs, 95 evidence rows and 30 access profiles.
+- [x] Execute every SQL cookbook query in CI; reject empty catalog IDs.
+- [x] Run `npm ci`, `npm test`, `npm run bench`, coverage, package consumer tests and all five host compatibility jobs on the release branch (CI run [51945291624](https://github.com/pengpengyi92/dsh-quant/actions/runs/51945291624)).
 - [ ] Resolve npm publishing configuration with an explicitly authorized npm Trusted Publisher or maintainer-managed credential; GitHub Actions currently fails at `npm publish` after build/tests pass. Repository file changes cannot create or inspect the required secret/trusted-publisher settings.
 - [ ] After all gates pass, prepare v0.93.0 release notes and exact GitHub/npm artifact verification. Do not create or move tags before publisher setup and approval.
 
