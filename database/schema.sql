@@ -154,3 +154,39 @@ SELECT i.item_id,i.display_name,
          ELSE 'INCOMPLETE_DRAFT'
        END AS profile_status
 FROM catalog_item i;
+
+-- Public research-paper metadata; store links and bibliographic metadata, not copied full texts.
+CREATE TABLE IF NOT EXISTS research_publication (
+  publication_id INTEGER PRIMARY KEY,
+  item_id TEXT NOT NULL UNIQUE REFERENCES catalog_item(item_id) ON DELETE CASCADE,
+  title TEXT NOT NULL,
+  authors_text TEXT,
+  publication_year INTEGER,
+  publication_type TEXT NOT NULL DEFAULT 'WORKING_PAPER',
+  venue TEXT,
+  doi TEXT,
+  ssrn_id TEXT,
+  nber_wp_id TEXT,
+  abstract_summary TEXT,
+  access_status TEXT NOT NULL DEFAULT 'PUBLIC_METADATA_LINKED',
+  full_text_hosting_status TEXT NOT NULL DEFAULT 'LINK_ONLY',
+  reviewed_at TEXT,
+  notes TEXT
+);
+CREATE TABLE IF NOT EXISTS publication_module_link (
+  publication_id INTEGER NOT NULL REFERENCES research_publication(publication_id) ON DELETE CASCADE,
+  module_key TEXT NOT NULL REFERENCES module_registry(module_key) ON DELETE CASCADE,
+  relevance_type TEXT NOT NULL DEFAULT 'RESEARCH_REFERENCE',
+  mapping_note TEXT,
+  PRIMARY KEY(publication_id,module_key)
+);
+CREATE INDEX IF NOT EXISTS idx_research_publication_year ON research_publication(publication_year);
+CREATE INDEX IF NOT EXISTS idx_research_publication_ssrn ON research_publication(ssrn_id);
+CREATE INDEX IF NOT EXISTS idx_research_publication_doi ON research_publication(doi);
+CREATE VIEW IF NOT EXISTS v_module_research_papers AS
+SELECT m.module_key,m.module_name,p.publication_id,p.item_id,p.title,p.authors_text,
+       p.publication_year,p.publication_type,p.venue,p.doi,p.ssrn_id,p.nber_wp_id,
+       p.access_status,p.full_text_hosting_status,l.relevance_type,l.mapping_note
+FROM research_publication p
+JOIN publication_module_link l USING(publication_id)
+JOIN module_registry m USING(module_key);
