@@ -103,3 +103,32 @@ SELECT m.module_key,m.module_name,i.item_id,i.display_name,i.repo_full_name,i.ca
 FROM catalog_item_module_link l
 JOIN module_registry m USING(module_key)
 JOIN catalog_item i USING(item_id);
+
+-- Canonical websites, repositories, API documentation and source references.
+-- A catalog item can own multiple typed links; URLs remain searchable as relational rows.
+CREATE TABLE IF NOT EXISTS catalog_link (
+  link_id INTEGER PRIMARY KEY,
+  item_id TEXT NOT NULL REFERENCES catalog_item(item_id) ON DELETE CASCADE,
+  entry_id INTEGER REFERENCES catalog_entry(entry_id) ON DELETE CASCADE,
+  link_type TEXT NOT NULL,
+  label TEXT NOT NULL,
+  url TEXT NOT NULL,
+  is_primary INTEGER NOT NULL DEFAULT 0 CHECK(is_primary IN (0,1)),
+  verification_status TEXT NOT NULL DEFAULT 'CATALOGUED',
+  observed_at TEXT,
+  notes TEXT,
+  UNIQUE(item_id, link_type, url)
+);
+CREATE INDEX IF NOT EXISTS idx_catalog_link_item ON catalog_link(item_id);
+CREATE INDEX IF NOT EXISTS idx_catalog_link_type ON catalog_link(link_type);
+CREATE INDEX IF NOT EXISTS idx_catalog_link_url ON catalog_link(url);
+CREATE VIEW IF NOT EXISTS v_catalog_links AS
+SELECT l.link_id,l.item_id,i.display_name,i.repo_full_name,l.entry_id,l.link_type,
+       l.label,l.url,l.is_primary,l.verification_status,l.observed_at,l.notes
+FROM catalog_link l JOIN catalog_item i USING(item_id);
+CREATE VIEW IF NOT EXISTS v_module_catalog_links AS
+SELECT m.module_key,m.module_name,v.item_id,v.display_name,v.link_id,v.link_type,
+       v.label,v.url,v.is_primary,v.verification_status,v.observed_at,v.notes
+FROM v_catalog_links v
+JOIN catalog_item_module_link ml USING(item_id)
+JOIN module_registry m USING(module_key);
