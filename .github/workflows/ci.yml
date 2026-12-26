@@ -43,7 +43,13 @@ jobs:
               statement = line.strip()
               if statement and not statement.startswith(('--', '.')):
                   db.execute(statement).fetchall()
-          print('DSH Quant catalog OK:', actual)
+          assert db.execute('SELECT COUNT(*) FROM module_registry').fetchone()[0] == 5
+          assert db.execute('SELECT COUNT(*) FROM plugin_slot_registry').fetchone()[0] == 5
+          assert db.execute('SELECT COUNT(*) FROM contribution_record').fetchone()[0] == 5
+          assert db.execute('SELECT COUNT(*) FROM contribution_module_link').fetchone()[0] == 9
+          assert db.execute('SELECT COUNT(*) FROM module_release').fetchone()[0] == 5
+          assert db.execute('SELECT COUNT(*) FROM v_contribution_history').fetchone()[0] == 5
+          print('DSH Quant catalog and contribution ledger OK:', actual)
           db.commit()
           db.close()
           PY
