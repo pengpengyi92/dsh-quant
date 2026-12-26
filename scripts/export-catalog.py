@@ -90,7 +90,7 @@ def build_catalog() -> dict:
       SELECT collection,COUNT(*) AS count FROM catalog_entry
       GROUP BY collection ORDER BY collection
     """)
-    links = rows(db, "SELECT COUNT(*) FROM catalog_link").pop()[0]
+    links = db.execute("SELECT COUNT(*) FROM catalog_link").fetchone()[0]
     payload = {
         "schema_version": "0.2.1",
         "catalog_version": "DSH Quant SQLite catalog",
