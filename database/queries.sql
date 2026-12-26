@@ -6,3 +6,19 @@ SELECT display_name, collection, category, role, integration_status, runtime_sta
 SELECT display_name, collection, integration_status, runtime_status, validation_status FROM v_unverified_integrations ORDER BY collection, display_name;
 SELECT display_name, collection, code_license, license_metadata, source_url FROM catalog_item JOIN catalog_entry USING(item_id) WHERE code_license IS NULL OR license_metadata IN ('NOASSERTION','UNKNOWN');
 SELECT i.display_name, COUNT(DISTINCT e.collection) AS collection_count, GROUP_CONCAT(DISTINCT e.collection) AS collections FROM catalog_item i JOIN catalog_entry e USING(item_id) GROUP BY i.item_id HAVING COUNT(DISTINCT e.collection)>1 ORDER BY collection_count DESC,i.display_name;
+
+
+-- Five internal modules and their plugin slots.
+SELECT m.module_key,m.module_name,m.source_package,s.slot_key,s.slot_name
+FROM module_registry m JOIN module_plugin_slot ms USING(module_key)
+JOIN plugin_slot_registry s USING(slot_key) ORDER BY m.display_order;
+
+-- Contributor history and module attribution.
+SELECT * FROM v_contribution_history ORDER BY merged_at DESC;
+
+-- Module capability/version and publication status.
+SELECT * FROM v_module_release_status ORDER BY module_key,version;
+
+-- Contributions that still need validation or attribution review.
+SELECT contributor_login,pull_request_number,contribution_title,contribution_status,attribution_status
+FROM contribution_record WHERE contribution_status <> 'MERGED' OR attribution_status <> 'PRESERVED';
