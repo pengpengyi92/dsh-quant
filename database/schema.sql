@@ -132,3 +132,25 @@ SELECT m.module_key,m.module_name,v.item_id,v.display_name,v.link_id,v.link_type
 FROM v_catalog_links v
 JOIN catalog_item_module_link ml USING(item_id)
 JOIN module_registry m USING(module_key);
+
+-- Minimum intake completeness is deliberately a VIEW, not restrictive NOT NULL columns:
+-- drafts/incomplete discoveries may be catalogued, but accepted resource profiles should have
+-- a display name, at least one website/landing-page link and at least one owning module.
+CREATE VIEW IF NOT EXISTS v_catalog_profile_completeness AS
+SELECT i.item_id,i.display_name,
+       CASE WHEN EXISTS (
+         SELECT 1 FROM catalog_link l
+         WHERE l.item_id=i.item_id
+           AND l.link_type IN ('OFFICIAL_WEBSITE','OFFICIAL_WEBSITE_OR_ENDPOINT','CANONICAL_SOURCE','REPOSITORY')
+       ) THEN 1 ELSE 0 END AS has_website,
+       CASE WHEN EXISTS (
+         SELECT 1 FROM catalog_item_module_link ml WHERE ml.item_id=i.item_id
+       ) THEN 1 ELSE 0 END AS has_module,
+       CASE
+         WHEN EXISTS (SELECT 1 FROM catalog_link l WHERE l.item_id=i.item_id
+           AND l.link_type IN ('OFFICIAL_WEBSITE','OFFICIAL_WEBSITE_OR_ENDPOINT','CANONICAL_SOURCE','REPOSITORY'))
+          AND EXISTS (SELECT 1 FROM catalog_item_module_link ml WHERE ml.item_id=i.item_id)
+         THEN 'MINIMUM_PROFILE_COMPLETE'
+         ELSE 'INCOMPLETE_DRAFT'
+       END AS profile_status
+FROM catalog_item i;
