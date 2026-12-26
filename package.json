@@ -42,6 +42,7 @@
     "memory",
     "rag",
     "benchmark",
+    "database",
     "eval",
     "plan",
     "README.md",
