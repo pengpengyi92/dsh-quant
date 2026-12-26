@@ -9,7 +9,7 @@ It is **not** the PQuant Research Database. No PQuant employer/fund/strategy/fac
 - SQLite is the query target; committed source of truth is `schema.sql` + `seed.sql`.
 - The generated `dsh_quant_catalog.sqlite` is a local build artifact and is intentionally not committed.
 - `catalog_item` deduplicates canonical repositories/providers; `catalog_entry` preserves each collection's distinct classification and review state.
-- `source_evidence` stores immutable evidence references; `data_access_profile` separates authentication, pricing, quota, permitted use and redistribution.
+- `source_evidence` stores immutable evidence references; `catalog_link` stores searchable websites, GitHub repositories, API documentation and source URLs as typed rows; `data_access_profile` separates authentication, pricing, quota, permitted use and redistribution.
 - `metadata_json` preserves source-specific fields such as channel cost/access notes without flattening provenance.
 
 ## Module and contribution registry
@@ -27,6 +27,25 @@ The catalog is shared by the five internal pipeline modules and their plugin slo
 `catalog_item_module_link` explicitly assigns catalog entities to PDAT/PAAT/PCPT/PRT/PET without implying runtime integration. TuShare Pro (`waditu/tushare`) is already present in three catalog collections (data-source discovery, FICC reference and data-guide channel); this link assigns it to **PDAT** while retaining `LINK_ONLY` / `GUIDE_ONLY` / metadata-reviewed states. It does not claim an authenticated request or commercial data rights.
 
 `contribution_record` keeps public contributor attribution, PR URL/number, upstream head and merge commit SHAs, target release, feature summary and validation evidence. `contribution_module_link` allows one contribution to touch several modules (for example, host compatibility). `module_release` tracks module version, merge status, CI receipt and actual publication separately. Unknown module-specific version numbers remain unset rather than guessed.
+
+## Searchable website and documentation registry
+
+Every catalog item can have multiple typed links in `catalog_link`, rather than hiding URLs only inside free-form notes or JSON. Link types distinguish official websites, repositories, API documentation, source documentation and canonical references. `v_catalog_links` exposes all URLs; `v_module_catalog_links` joins them to PDAT/PAAT/PCPT/PRT/PET.
+
+TuShare Pro has separate records for its official website (`https://tushare.pro`), GitHub SDK repository (`https://github.com/waditu/tushare`) and official API documentation. The database records link provenance and catalogued status; it does not claim that every link has been live-tested or that API access/data redistribution is licensed.
+
+
+## Minimum submission fields (flexible intake)
+
+We accept incomplete submissions and do **not** require every metadata field to be filled in. The minimum profile for an accepted/catalogued resource is:
+
+1. **Name** — required (catalog_item.display_name).
+2. **Website / landing page** — required as at least one usable primary website, product page or public repository link (catalog_link). A GitHub repository can serve as the landing page when no separate product website exists.
+3. **Owning module** — required (catalog_item_module_link): PDAT, PAAT, PCPT, PRT or PET.
+
+Everything else is optional at submission time: source repository (if different from the landing page), API documentation, SDK/package name, provider type, version/commit, license, pricing, authentication, quota, supported markets/data types, validation evidence, runtime status and notes. Unknown fields should stay NULL/UNKNOWN rather than be guessed.
+
+Incomplete discoveries can remain as drafts. v_catalog_profile_completeness flags whether the minimum three fields are present; maintainers can use it to identify records needing follow-up. This is intentionally a review convention, not a schema constraint that blocks early leads.
 
 ## Initial inventory
 
