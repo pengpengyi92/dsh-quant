@@ -6,6 +6,9 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Fixed
+- Return neutral RSI (50) when both Wilder averages are zero. Gains without losses still yield 100. See [#173](https://github.com/pengpengyi92/dsh-quant/issues/173).
+
 ### Added
 - Extend the SQLite resource catalog with a typed `catalog_link` registry and module-scoped URL views. Official websites, public GitHub landing pages, API documentation, package pages and source evidence are individually searchable; incomplete discoveries remain allowed, with name, landing page and owning module as the minimum accepted profile.
 - Add the five-module contribution/version ledger for PDAT, PAAT, PCPT, PRT and PET, preserving contributor attribution and linking public PR/commit/CI evidence.
