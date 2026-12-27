@@ -95,7 +95,7 @@ const CCI_ROUNDING = {
 const CASES: Case[] = [
   { name: 'sma', ours: (b, w) => sma(b.close, w), reference: (b, w) => talib.sma(b.close, { timePeriod: w }) },
   { name: 'ema', ours: (b, w) => ema(b.close, w), reference: (b, w) => talib.ema(b.close, { timePeriod: w }) },
-  { name: 'rsi', ours: (b, w) => rsi(b.close, w), reference: (b, w) => talib.rsi(b.close, { timePeriod: w }), known: { flat: { why: 'no price change at all: 100 here, 50 in TA-Lib', values: [100] } } },
+  { name: 'rsi', ours: (b, w) => rsi(b.close, w), reference: (b, w) => talib.rsi(b.close, { timePeriod: w }) },
   { name: 'atr', ours: (b, w) => atr(b.high, b.low, b.close, w), reference: (b, w) => talib.atr(b, { timePeriod: w }) },
   { name: 'roc', ours: (b, w) => roc(b.close, w), reference: (b, w) => talib.roc(b.close, { timePeriod: w }) },
   // window=2 时两个典型价相等就会遇到 known 里的舍入问题
