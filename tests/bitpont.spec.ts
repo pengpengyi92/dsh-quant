@@ -1,6 +1,6 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { checkSnapshot } from '../scripts/check-bitpont.mjs'
+import { checkSnapshot, observationKeys } from '../scripts/check-bitpont.mjs'
 
 const t = 1800000000000
 const row = { address: '0x' + 'ab'.repeat(20), available: true, updatedAt: t - 1,
@@ -44,4 +44,39 @@ test('Bitpont synthetic: fail closed on unknown timing, state or network', () =>
   }
   assert.throws(() => checkSnapshot({}), /markets/)
   assert.equal(inspect().validUnique, 0)
+})
+
+// Issue #2, comment 8106135866. The stale offset is synthetic, not a TTL.
+const observedAt = 1797746000000
+const market = { ...row, updatedAt: observedAt - 1000, shortInterest: '0' }
+const base = { ...snapshot, requestId: 'offline', observedAt, servedAt: observedAt + 10,
+  data: { ...snapshot.data, markets: [market] } }
+const cached = { ...base, cachedAt: observedAt + 5, servedAt: observedAt + 8000 }
+const partial = { ...base, state: 'partial' }
+const stale = { ...base, state: 'stale', freshness: 'stale', servedAt: observedAt + 60000 }
+
+const accepted = { envelopeOK: true, rows: 1, validUnique: 1, beyondSafe: 1, cached: false, anomalies: [] }
+const rejected = { ...accepted, envelopeOK: false, validUnique: 0,
+  anomalies: [{ index: 0, reasons: ['envelope'] }] }
+for (const [label, input, expected] of [
+  ['available', base, accepted],
+  ['partial', partial, rejected],
+  ['stale', stale, rejected],
+  ['cached', cached, { ...accepted, cached: true }],
+] as const) {
+  test(`Bitpont #2: ${label} retains one unsafe integer diagnostic`, () => {
+    assert.deepEqual(checkSnapshot(input), expected)
+  })
+}
+
+test('Bitpont #2: count accepted observations by market and observedAt', () => {
+  assert.equal(observationKeys([partial, stale]).size, 0)
+  assert.deepEqual(observationKeys([cached]), observationKeys([base]))
+  assert.equal(observationKeys([base, cached]).size, 1)
+  const later = { ...base, observedAt: observedAt + 1 }
+  assert.equal(observationKeys([base, cached, later]).size, 2)
+  const other = { ...market, address: '0x' + 'cd'.repeat(20) }
+  const mixed = { ...base, data: { ...base.data, markets: [other, { ...market, available: false }] } }
+  assert.equal(observationKeys([mixed]).size, 1)
+  assert.equal(observationKeys([base, mixed]).size, 2)
 })
