@@ -75,7 +75,7 @@ export function rsi(values: readonly number[], window: number): (number | null)[
 }
 
 function rsiFrom(avgGain: number, avgLoss: number): number {
-  if (avgLoss === 0) return 100 // 全涨
+  if (avgLoss === 0) return avgGain === 0 ? 50 : 100
   const rs = avgGain / avgLoss
   return 100 - 100 / (1 + rs)
 }
