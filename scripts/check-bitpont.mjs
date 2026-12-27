@@ -39,6 +39,21 @@ export function checkSnapshot(d) {
     beyondSafe, cached: d.cachedAt !== undefined, anomalies }
 }
 
+// Count each accepted market once per observation, regardless of delivery time.
+export function observationKeys(snapshots) {
+  const keys = new Set()
+  for (const d of snapshots) {
+    const { anomalies } = checkSnapshot(d)
+    const rejected = new Set(anomalies.map(a => a.index))
+    d.data.markets.forEach((row, index) => {
+      if (!rejected.has(index)) {
+        keys.add(`${d.resource}/${d.data.network}/${row.address.toLowerCase()}/${d.observedAt}`)
+      }
+    })
+  }
+  return keys
+}
+
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   const result = checkSnapshot(JSON.parse(readFileSync(0, 'utf8')))
   console.log(JSON.stringify(result))
